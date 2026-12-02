@@ -124,6 +124,20 @@ final class AudioSourcingServiceImplTest {
     }
 
     @Test
+    void statusOfMidWithSpace() throws IOException, InterruptedException {
+        stubFor(get(urlEqualTo("/api/ingest/1P0000DD%20BEGINVRAGEN/status")).willReturn(notFound()));
+        assertThat(impl.status("1P0000DD BEGINVRAGEN")).isEmpty();
+        verify(getRequestedFor(urlEqualTo("/api/ingest/1P0000DD%20BEGINVRAGEN/status")));
+    }
+
+    @Test
+    void encodePathSegment() {
+        assertThat(AbstractSourcingServiceImpl.encodePathSegment("WO_VPRO_123")).isEqualTo("WO_VPRO_123");
+        assertThat(AbstractSourcingServiceImpl.encodePathSegment("1P0000DD BEGINVRAGEN")).isEqualTo("1P0000DD%20BEGINVRAGEN");
+        assertThat(AbstractSourcingServiceImpl.encodePathSegment("a+b/c")).isEqualTo("a%2Bb%2Fc");
+    }
+
+    @Test
     void statusIsRateLimited() throws IOException, InterruptedException {
         stubFor(get(UrlPattern.ANY).willReturn(notFound()));
         assertThat(impl.getStatusAllowedPerWindow()).isEqualTo(0);

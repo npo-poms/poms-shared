@@ -75,7 +75,7 @@ public record Configuration(
         if (callbackBaseUrl == null) {
             return null;
         } else {
-            return callbackBaseUrl.formatted(mid);
+            return callbackBaseUrl.formatted(AbstractSourcingServiceImpl.encodePathSegment(mid));
         }
     }
 }
