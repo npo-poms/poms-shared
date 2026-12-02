@@ -8,7 +8,9 @@ import lombok.extern.log4j.Log4j2;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
+import java.net.URLEncoder;
 import java.net.http.*;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.EnumMap;
 import java.util.Map;
@@ -453,19 +455,19 @@ public abstract class AbstractSourcingServiceImpl implements SourcingService {
 
 
     protected HttpRequest statusRequest(String mid) {
-        return request("ingest/" + mid + "/status")
+        return request("ingest/" + encodePathSegment(mid) + "/status")
             .GET().build();
     }
 
     protected HttpRequest.Builder uploadRequestBuilder(String mid) {
-        return request(getUploadPath().formatted(mid));
+        return request(getUploadPath().formatted(encodePathSegment(mid)));
     }
 
     @SneakyThrows
     protected HttpRequest deleteRequest(String mid, int daysBeforeHardDelete) {
         ObjectNode node = MAPPER.createObjectNode();
         node.put("days_before_hard_delete", daysBeforeHardDelete);
-        return request("ingest/" + mid + "/delete")
+            return request("ingest/" + encodePathSegment(mid) + "/delete")
             .POST(HttpRequest.BodyPublishers.ofByteArray(MAPPER.writeValueAsBytes(node)))
             .header("Content-Type", "application/json")
             .build();
@@ -478,6 +480,13 @@ public abstract class AbstractSourcingServiceImpl implements SourcingService {
             .uri(URI.create(forPath(path)));
     }
 
+
+    /**
+     * Mids may contain characters which are not allowed in a URI path (e.g. spaces), so they must be encoded when used as a path segment.
+     */
+    static String encodePathSegment(String segment) {
+        return URLEncoder.encode(segment, StandardCharsets.UTF_8).replace("+", "%20");
+    }
 
     String forPath(String path) {
         return configuration.cleanBaseUrl() + "api/" + path;
