@@ -72,28 +72,32 @@ Code has no form of validation. If I send an empty ingest request, I'll simply c
 This does it. Client generation is not useable for this api
 
 
-== Direct implementation
+== Direct implementation (version 2)
 
-So, we'll keep it simple, and the following will be our approach
+The client is implemented directly with a `java.net.http.HttpClient`, see `nl.vpro.sourcingservice.AbstractSourcingServiceImpl`. The calls used are (relative to `<baseUrl>/api/`):
 
-There are only 2 calls of importance for now
+`POST ingest/<mid>/upload`::
+Uploads the file in *one* `multipart/form-data` request, with the fields
++
+* `file`: the file itself, named `<mid>.<ext>`, streamed (`chunkSize` is only the block size in which it is read and progress is logged, not a separate request)
+* `profile`: optional
+* `callback_url`: optional, only if a callback base url is configured. Its authentication is added as query parameter or as user info, depending on `useParameterAuthentication`
 
-/ingest
+`GET ingest/<mid>/status`::
+The status of the asset.
 
-* talks to our backend api (it shouldn't)
-* it registers a 'callback_url'  (I don't see the point)
+`POST ingest/<mid>/delete`::
+With json body `{"days_before_hard_delete": <n>}`.
 
-This calls seems not to be essential. We get NEP callbacks also without it (at least when using -assetonly)
+`upload_mp4.py` (see above) does the same upload `POST`, without `callback_url` and with the local file name, so it can be used to reproduce upload problems outside POMS.
 
-/ingest/<mid>/multipart[-assetonly]
+=== Large uploads time out
 
--  uploads the actual file, via 3 or more https multipart (!) posts.
+Uploading a large file (e.g. 2 GiB) gives `504 Gateway Time-out` ("The server didn't respond in time"), only _after_ the complete file was sent. This happens just the same from POMS and from `upload_mp4.py`, so it is on the side of the sourcing service (its gateway doesn't wait long enough for its backend). `upload_mp4.py` prints how long it waited for the response.
 
-We now are implementing it just with an `java.net.http.HttpClient`. See `nl.vpro.sourcingservice.SourcingServiceImpl`
+=== Version 1
 
-If you try this, the last call will fail notifying us that no callback_url was available.
-
-When using the `-assetonly` variant the only feedback to POMS seems to be a call on /exists. This is acceptable, but uncomfortable (and superflouous), because we have 3 environments and there are only 2 for the sourcing service which are tightly linked to production and acceptation environments. Hence, the full route can't be made working fulling on the test environment.
+The first version of the sourcing service used `/ingest` (registering a `callback_url`) and `/ingest/<mid>/multipart[-assetonly]`, which uploaded the file in 3 or more multipart posts (`upload_phase`). With `-assetonly` the only feedback to POMS was a call on `/exists`. That was replaced by the single upload call above in commit `2a49a8a2c` ('Testing sourcing service 2').
 
 == GEO restrictions
 
