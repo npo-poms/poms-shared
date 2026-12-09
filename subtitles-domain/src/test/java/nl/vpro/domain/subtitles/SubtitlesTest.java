@@ -17,7 +17,7 @@ import jakarta.xml.bind.JAXB;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
@@ -77,7 +77,7 @@ final class SubtitlesTest {
         subtitles.setLastModifiedInstant(Instant.ofEpochMilli(0));
         assertThat(subtitles.getCueCount()).isEqualTo(1);
 
-        Jackson2TestUtil.roundTripAndSimilar(subtitles, """
+        Jackson3TestUtil.roundTripAndSimilar(subtitles, """
             {
               "mid" : "VPRO_1234",
               "offset" : 120000,
@@ -109,7 +109,7 @@ final class SubtitlesTest {
                 )
             .iterator()
         );
-        Jackson2TestUtil.roundTripAndSimilar(subtitles, """
+        Jackson3TestUtil.roundTripAndSimilar(subtitles, """
             {  "mid" : "mid",
               "content" : {
                 "format" : "WEBVTT",

@@ -5,10 +5,10 @@ import java.util.*;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
-import nl.vpro.jackson2.Jackson2Mapper;
+import nl.vpro.jackson3.Jackson3Mapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.fail;
@@ -31,14 +31,14 @@ class ChannelTest {
 
     @Test
     @Disabled("sadly fails, but we can't really fix it without huge republications.")
-    void json() throws JsonProcessingException {
-        assertThat(Jackson2Mapper.getInstance().writeValueAsString(Channel._101_)).isEqualTo("\"101_\"");
+    void json() {
+        assertThat(Jackson3Mapper.getInstance().mapper().writeValueAsString(Channel._101_)).isEqualTo("\"101_\"");
     }
 
 
     @Test
-    void json2() throws JsonProcessingException {
-        assertThat(Jackson2Mapper.getInstance().writeValueAsString(Channel.NED1)).isEqualTo("\"NED1\"");
+    void json2() {
+        assertThat(Jackson3Mapper.getInstance().mapper().writeValueAsString(Channel.NED1)).isEqualTo("\"NED1\"");
     }
 
     @Test
@@ -72,7 +72,7 @@ class ChannelTest {
      */
     //@Test
     public void printJson() throws Exception {
-        ObjectMapper mapper = new ObjectMapper();
+        ObjectMapper mapper = new JsonMapper();
         Map<String,JsonChannel> channels = new HashMap<>();
         for(Channel channel : Channel.values()) {
             channels.put(channel.name(), new JsonChannel(channel.name(), channel.toString()));

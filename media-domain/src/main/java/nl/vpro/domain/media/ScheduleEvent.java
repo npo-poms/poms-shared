@@ -22,15 +22,15 @@ import org.hibernate.validator.constraints.time.DurationMin;
 import org.meeuw.functional.TriFunction;
 
 import com.fasterxml.jackson.annotation.*;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 import com.google.common.collect.Range;
 
 import nl.vpro.domain.*;
 import nl.vpro.domain.media.bind.NetToString;
 import nl.vpro.domain.media.support.*;
 import nl.vpro.jackson.Views;
-import nl.vpro.jackson2.*;
+import nl.vpro.jackson3.*;
 import nl.vpro.persistence.LocalDateToDateConverter;
 import nl.vpro.xml.bind.*;
 
@@ -270,7 +270,7 @@ public class ScheduleEvent implements Serializable, Identifiable<ScheduleEventId
         @Nullable Instant effectiveStart,
         @Nullable Duration offset,
         @Nullable ScheduleEventType type
-        ) {
+    ) {
         this.channel = channel;
         this.net = net;
         this.guideDay = guideDay == null ? guideLocalDate(start) : guideDay;

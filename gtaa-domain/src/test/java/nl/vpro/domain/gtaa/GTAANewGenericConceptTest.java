@@ -5,8 +5,8 @@ import java.io.IOException;
 
 import org.junit.jupiter.api.Test;
 
-import nl.vpro.jackson2.rs.JsonIdAdderBodyReader;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.jackson3.rs.JsonIdAdderBodyReader;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
 import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON_TYPE;
@@ -31,7 +31,7 @@ class GTAANewGenericConceptTest {
                 .build();
 
 
-        Jackson2TestUtil.roundTripAndSimilar(person, """
+        Jackson3TestUtil.roundTripAndSimilar(person, """
             {
               "newObjectType" : "concept",
               "name" : "new genre",

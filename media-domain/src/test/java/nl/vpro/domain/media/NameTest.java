@@ -5,13 +5,11 @@ import java.util.Arrays;
 
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-
 import nl.vpro.domain.media.gtaa.GTAAStatus;
-import nl.vpro.jackson2.Jackson2Mapper;
+import nl.vpro.jackson3.Jackson3Mapper;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
-import static nl.vpro.test.util.jackson2.Jackson2TestUtil.assertThatJson;
+import static nl.vpro.test.util.jackson3.Jackson3TestUtil.assertThatJson;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 
 class NameTest {
@@ -40,9 +38,9 @@ class NameTest {
     }
 
     @Test
-    void jsonWithoutType() throws JsonProcessingException {
+    void jsonWithoutType() {
 
-        Name name = (Name) Jackson2Mapper.getInstance().readValue(
+        Name name = (Name) Jackson3Mapper.getInstance().mapper().readValue(
             "{ " +
             "\"role\" : \"GUEST\", " +
             "\"name\" : \"Doe Maar\", " +

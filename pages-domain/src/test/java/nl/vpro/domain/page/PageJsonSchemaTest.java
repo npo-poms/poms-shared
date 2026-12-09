@@ -12,8 +12,8 @@ import nl.vpro.domain.classification.ClassificationServiceImpl;
 import nl.vpro.domain.media.Program;
 import nl.vpro.domain.media.Schedule;
 import nl.vpro.domain.user.Broadcaster;
-import nl.vpro.jackson2.Jackson2Mapper;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.jackson3.Jackson3Mapper;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -57,7 +57,7 @@ class PageJsonSchemaTest {
         portal.setSection(section);
         Page news = builder.portal(portal).build();
 
-        news = Jackson2TestUtil.roundTripAndSimilarAndEquals(news, """
+        news = Jackson3TestUtil.roundTripAndSimilarAndEquals(news, """
             {
               "objectType" : "page",
               "type" : "ARTICLE",
@@ -124,7 +124,7 @@ class PageJsonSchemaTest {
     void relations() {
         Page news = builder.relationText(RelationDefinition.of("CINEMA_DIRECTOR", "VPRO"), "Stanley Kubrick").build();
 
-        news = Jackson2TestUtil.roundTripAndSimilar(news, "{\"objectType\":\"page\",\"type\":\"ARTICLE\",\"relations\":[{\"value\":\"Stanley Kubrick\",\"type\":\"CINEMA_DIRECTOR\",\"broadcaster\":\"VPRO\"}]}");
+        news = Jackson3TestUtil.roundTripAndSimilar(news, "{\"objectType\":\"page\",\"type\":\"ARTICLE\",\"relations\":[{\"value\":\"Stanley Kubrick\",\"type\":\"CINEMA_DIRECTOR\",\"broadcaster\":\"VPRO\"}]}");
 
         assertThat(news.getRelations()).hasSize(1);
         assertThat(news.getRelations().iterator().next().getBroadcaster()).isEqualTo("VPRO");
@@ -134,7 +134,7 @@ class PageJsonSchemaTest {
     void dateFields() {
         Instant date = LocalDateTime.of(LocalDate.of(2016, 4, 25), LocalTime.NOON).atZone(Schedule.ZONE_ID).toInstant();
         Page news = builder.creationDate(date).lastModified(date.plus(5, ChronoUnit.MINUTES)).lastPublished(date.plus(10, ChronoUnit.MINUTES)).build();
-        news = Jackson2TestUtil.roundTripAndSimilar(news, "{\"objectType\":\"page\",\"type\":\"ARTICLE\",\"sortDate\":1461578400000,\"creationDate\":1461578400000,\"lastModified\":1461578700000,\"lastPublished\":1461579000000}");
+        news = Jackson3TestUtil.roundTripAndSimilar(news, "{\"objectType\":\"page\",\"type\":\"ARTICLE\",\"sortDate\":1461578400000,\"creationDate\":1461578400000,\"lastModified\":1461578700000,\"lastPublished\":1461579000000}");
 
         assertThat(news.getCreationDate()).isEqualTo(date);
         assertThat(news.getLastModified()).isEqualTo(date.plus(5, ChronoUnit.MINUTES));
@@ -145,8 +145,8 @@ class PageJsonSchemaTest {
 
 
     private Page roundTripContains(Page page, String content) throws IOException {
-        String json = Jackson2Mapper.getInstance().writeValueAsString(page);
+        String json = Jackson3Mapper.getInstance().mapper().writeValueAsString(page);
         assertThat(json).contains(content);
-        return Jackson2Mapper.getInstance().readerFor(Page.class).readValue(json);
+        return Jackson3Mapper.getInstance().readerFor(Page.class).readValue(json);
     }
 }

@@ -24,14 +24,14 @@ import org.checkerframework.checker.nullness.qual.Nullable;
 import org.hibernate.validator.constraints.time.DurationMin;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 import com.google.common.collect.Range;
 
 import nl.vpro.domain.*;
 import nl.vpro.domain.media.*;
 import nl.vpro.domain.media.support.*;
-import nl.vpro.jackson2.*;
+import nl.vpro.jackson3.*;
 import nl.vpro.xml.bind.*;
 
 /**

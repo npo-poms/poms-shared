@@ -28,10 +28,12 @@ import org.jsoup.Jsoup;
 import org.jsoup.safety.Safelist;
 import org.springframework.jmx.export.annotation.ManagedAttribute;
 
-import com.fasterxml.jackson.core.StreamReadFeature;
-import com.fasterxml.jackson.databind.*;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.core.StreamReadFeature;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectReader;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 import nl.vpro.domain.media.AVFileFormat;
 import nl.vpro.domain.media.update.UploadResponse;
@@ -59,11 +61,10 @@ public abstract class AbstractSourcingServiceImpl implements SourcingService {
 
     private static final String FILE   = "file";
 
-    private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final ObjectMapper MAPPER = new JsonMapper();
     private static final ObjectReader V2READER;
     private static final ObjectReader JSONREADER;
     static {
-        MAPPER.registerModule( new JavaTimeModule());
         V2READER = MAPPER.readerFor(StatusResponse.class).with(StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION);
         JSONREADER = MAPPER.readerFor(ObjectNode.class).with(StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION);
 
@@ -240,8 +241,8 @@ public abstract class AbstractSourcingServiceImpl implements SourcingService {
             try {
                 final JsonNode bodyNode = JSONREADER.readTree(response.body());
                 logger.info("{} {}", mid, bodyNode);
-                status = Optional.ofNullable(bodyNode.get("status")).map(JsonNode::textValue).orElse("<no status>");
-                responseBody = Optional.ofNullable(bodyNode.get("response")).map(JsonNode::textValue).orElse("<no response>");
+                status = Optional.ofNullable(bodyNode.get("status")).map(JsonNode::stringValue).orElse("<no status>");
+                responseBody = Optional.ofNullable(bodyNode.get("response")).map(JsonNode::stringValue).orElse("<no response>");
                 if (!success) {
                     throw new SourcingServiceException(response.statusCode(), bodyNode);
                 }
@@ -306,7 +307,7 @@ public abstract class AbstractSourcingServiceImpl implements SourcingService {
             throw new IllegalArgumentException(statusRequest + ":" + statusResponse.statusCode() + ":" +  statusResponse.body());
         }
 
-        return Optional.of(V2READER.readValue(statusResponse.body(), StatusResponse.class));
+        return Optional.of(V2READER.forType(StatusResponse.class).readValue(statusResponse.body()));
     }
 
     @Override
@@ -321,7 +322,7 @@ public abstract class AbstractSourcingServiceImpl implements SourcingService {
             throw new IllegalArgumentException(statusRequest + ":" + statusResponse.statusCode() + ":" +  statusResponse.body());
         }
         try {
-            return JSONREADER.readValue(statusResponse.body(), DeleteResponse.class);
+            return JSONREADER.forType(DeleteResponse.class).readValue(statusResponse.body());
         } catch (Exception e) {
             throw new SourcingServiceException(statusResponse.statusCode(), "Could not parse body of delete request " + statusResponse.body());
         }

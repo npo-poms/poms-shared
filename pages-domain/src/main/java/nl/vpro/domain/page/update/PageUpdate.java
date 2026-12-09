@@ -23,15 +23,15 @@ import org.meeuw.xml.bind.annotation.XmlDocumentation;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonView;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 import nl.vpro.domain.page.PageType;
 import nl.vpro.domain.page.PageWorkflow;
 import nl.vpro.domain.page.util.Urls;
 import nl.vpro.domain.page.validation.ValidGenre;
 import nl.vpro.domain.user.validation.BroadcasterValidation;
-import nl.vpro.jackson2.StringInstantToJsonTimestamp;
+import nl.vpro.jackson3.StringInstantToJsonTimestamp;
 import nl.vpro.jackson.Views;
 import nl.vpro.validation.*;
 import nl.vpro.xml.bind.InstantXmlAdapter;

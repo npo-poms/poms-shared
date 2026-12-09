@@ -5,12 +5,12 @@ import java.time.Instant;
 
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
-import nl.vpro.jackson2.DateModule;
-import nl.vpro.jackson2.Jackson2Mapper;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.jackson3.DateModule;
+import nl.vpro.jackson3.Jackson3Mapper;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -71,7 +71,7 @@ class InstantRangeTest {
 
     @Test
     void unmarshallBackwards() throws IOException {
-        InstantRange range = Jackson2Mapper.getInstance().readValue("""
+        InstantRange range = Jackson3Mapper.getInstance().mapper().readValue("""
             {
               "start" : 100,
               "stop" : 200
@@ -83,7 +83,7 @@ class InstantRangeTest {
 
     @Test
     void json() {
-        Jackson2TestUtil.roundTripAndSimilar(
+        Jackson3TestUtil.roundTripAndSimilar(
             new InstantRange(
                 InstantRange.Value.builder().value(Instant.ofEpochMilli(100)).build(),
                 InstantRange.Value.builder().value(Instant.ofEpochMilli(200)).inclusive(false).build()), """
@@ -102,10 +102,9 @@ class InstantRangeTest {
 
     @Test
     void jsonString() throws Exception {
-        ObjectMapper mapper = new ObjectMapper();
-        JavaTimeModule javaTimeModule = new JavaTimeModule();
-        mapper.registerModule(javaTimeModule);
-        mapper.registerModule(new DateModule());
+        ObjectMapper mapper = JsonMapper.builder()
+            .addModule(new DateModule())
+            .build();
 
         String example = """
             {

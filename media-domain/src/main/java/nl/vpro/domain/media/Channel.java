@@ -9,13 +9,13 @@ import jakarta.xml.bind.annotation.*;
 
 import org.apache.commons.lang3.StringUtils;
 
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 import com.google.common.collect.Range;
 
 import nl.vpro.util.XmlValued;
 import nl.vpro.i18n.Displayable;
-import nl.vpro.jackson2.BackwardsCompatibleJsonEnum;
+import nl.vpro.jackson3.BackwardsCompatibleJsonEnum;
 
 import static nl.vpro.domain.media.AVType.AUDIO;
 import static nl.vpro.domain.media.AVType.VIDEO;

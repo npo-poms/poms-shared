@@ -1,10 +1,12 @@
 package nl.vpro.domain.media.bind;
 
-import java.io.IOException;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.ValueSerializer;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.*;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
 
 import nl.vpro.domain.media.AspectRatio;
 
@@ -17,18 +19,18 @@ public class AspectRatioToString {
     private AspectRatioToString() {
     }
 
-    public static class Serializer extends JsonSerializer<AspectRatio> {
+    public static class Serializer extends ValueSerializer<AspectRatio> {
 
         @Override
-        public void serialize(AspectRatio value, JsonGenerator jgen, SerializerProvider provider) throws IOException {
+        public void serialize(AspectRatio value, JsonGenerator jgen, SerializationContext provider) {
             jgen.writeString(value.toString());
         }
     }
 
-    public static class Deserializer extends JsonDeserializer<AspectRatio> {
+    public static class Deserializer extends ValueDeserializer<AspectRatio> {
         @Override
-        public AspectRatio deserialize(JsonParser jp, DeserializationContext ctxt) throws IOException {
-            return AspectRatio.fromString(jp.getText());
+        public AspectRatio deserialize(JsonParser jp, DeserializationContext ctxt) {
+            return AspectRatio.fromString(jp.getString());
         }
     }
 

@@ -9,8 +9,8 @@ import org.junit.jupiter.api.Test;
 
 import nl.vpro.domain.api.*;
 import nl.vpro.domain.api.page.PageForm;
-import nl.vpro.jackson2.Jackson2Mapper;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.jackson3.Jackson3Mapper;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -54,7 +54,7 @@ class TitleFacetListTest {
     void jsonBinding() {
 
 
-        TitleFacetList rounded = Jackson2TestUtil.roundTripAndSimilar(list,
+        TitleFacetList rounded = Jackson3TestUtil.roundTripAndSimilar(list,
             """
                 [ {
                   "max" : 11,
@@ -83,7 +83,7 @@ class TitleFacetListTest {
 
     @Test
     void jsonBindingInForm() throws IOException {
-        PageForm form = Jackson2Mapper.getLenientInstance().readValue("""
+        PageForm form = Jackson3Mapper.getLenientInstance().mapper().readValue("""
             {
               "highlight" : true,
               "searches" : {
@@ -162,7 +162,7 @@ class TitleFacetListTest {
         TitleFacetList backwards = new TitleFacetList();
         backwards.setMax(11);
         backwards.setSort(FacetOrder.COUNT_DESC);
-        backwards = Jackson2TestUtil.roundTripAndSimilar(backwards,
+        backwards = Jackson3TestUtil.roundTripAndSimilar(backwards,
             """
                 {
                   "max" : 11,
@@ -210,7 +210,7 @@ class TitleFacetListTest {
               "value" : "a*"
             }""";
         TitleSearch subSearch = TitleSearch.builder().value("a*").build();
-        TitleSearch search = Jackson2TestUtil.roundTripAndSimilarAndEquals(subSearch, example);
+        TitleSearch search = Jackson3TestUtil.roundTripAndSimilarAndEquals(subSearch, example);
     }
 
     @Test
@@ -228,7 +228,7 @@ class TitleFacetListTest {
                     ]\
             """;
 
-        TitleFacetList actual = Jackson2Mapper.getInstance().readValue(example, TitleFacetList.class);
+        TitleFacetList actual = Jackson3Mapper.getInstance().mapper().readValue(example, TitleFacetList.class);
 
         assertThat(actual.getFacets().get(0).getSubSearch()).isNotNull();
         assertThat(actual.getSubSearch()).isNull();

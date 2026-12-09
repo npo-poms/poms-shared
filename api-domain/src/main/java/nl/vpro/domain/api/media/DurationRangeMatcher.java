@@ -14,11 +14,11 @@ import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 import nl.vpro.domain.api.*;
-import nl.vpro.jackson2.XMLDurationToJsonTimestamp;
+import nl.vpro.jackson3.XMLDurationToJsonTimestamp;
 import nl.vpro.xml.bind.DefaultDurationXmlAdapter;
 
 /**

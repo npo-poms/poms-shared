@@ -21,12 +21,12 @@ import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 import nl.vpro.domain.Xmlns;
 import nl.vpro.domain.media.bind.DurationToJsonTimestamp;
-import nl.vpro.jackson2.XMLDurationToJsonTimestamp;
+import nl.vpro.jackson3.XMLDurationToJsonTimestamp;
 import nl.vpro.xml.bind.DurationXmlAdapter;
 import nl.vpro.xml.bind.FalseToNullAdapter;
 
@@ -62,17 +62,17 @@ public class AuthorizedDuration implements Serializable, TemporalAmount {
     @JsonDeserialize(using = XMLDurationToJsonTimestamp.Deserializer.class)
     //@Convert(converter = DurationToTimeCESTConverter.class)
     @NotNull
-    private java.time.Duration duration;
+    private Duration duration;
 
     public static AuthorizedDuration of(long amount, ChronoUnit unit) {
-        return of(java.time.Duration.of(amount, unit));
+        return of(Duration.of(amount, unit));
     }
 
     public static AuthorizedDuration ofMillis(long amount) {
-        return of(java.time.Duration.ofMillis(amount));
+        return of(Duration.ofMillis(amount));
     }
 
-    public static AuthorizedDuration of(java.time.Duration duration) {
+    public static AuthorizedDuration of(Duration duration) {
         if (duration == null) {
             return null;
         }
@@ -98,7 +98,7 @@ public class AuthorizedDuration implements Serializable, TemporalAmount {
         return new Duration(value);
     }*/
     @Nullable
-    public static AuthorizedDuration authorized(java.time.@Nullable Duration duration) {
+    public static AuthorizedDuration authorized(@Nullable Duration duration) {
         return duration == null ? null : new AuthorizedDuration(duration, true);
     }
 
@@ -106,11 +106,11 @@ public class AuthorizedDuration implements Serializable, TemporalAmount {
     }
 
 
-    public AuthorizedDuration(java.time.Duration value) {
+    public AuthorizedDuration(Duration value) {
         this.duration = value;
     }
 
-    public AuthorizedDuration(java.time.Duration value, boolean authorized) {
+    public AuthorizedDuration(Duration value, boolean authorized) {
         this.duration = value;
         this.authorized = authorized;
     }
@@ -141,10 +141,10 @@ AuthorizedDuration source) {
      * Returns the Duration as a java.time.Duration object.
      * @since 4.3
      */
-    public void set(java.time.Duration duration) {
+    public void set(Duration duration) {
         this.duration = duration;
     }
-    public java.time.Duration get() {
+    public Duration get() {
         return this.duration;
     }
 
@@ -182,7 +182,7 @@ AuthorizedDuration source) {
         return this.duration + (authorized ? " (authorized)" : " (not authorized)");
     }
 
-    public static java.time.@Nullable Duration get(@Nullable AuthorizedDuration dur) {
+    public static @Nullable Duration get(@Nullable AuthorizedDuration dur) {
         return dur == null ? null : dur.get();
     }
 

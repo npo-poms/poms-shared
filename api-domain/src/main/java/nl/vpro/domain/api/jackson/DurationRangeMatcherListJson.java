@@ -1,11 +1,16 @@
 package nl.vpro.domain.api.jackson;
 
-import java.io.IOException;
 import java.util.*;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.*;
+import tools.jackson.core.JsonGenerator;
+
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.ValueSerializer;
+
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
 
 import nl.vpro.domain.api.*;
 import nl.vpro.domain.api.media.DurationRangeMatcher;
@@ -18,22 +23,22 @@ public class DurationRangeMatcherListJson {
 
     private DurationRangeMatcherListJson() {}
 
-    public static class Serializer extends JsonSerializer<DurationRangeMatcherList> {
+    public static class Serializer extends ValueSerializer<DurationRangeMatcherList> {
         @Override
-        public void serialize(DurationRangeMatcherList value, JsonGenerator jgen, SerializerProvider provider) throws IOException {
+        public void serialize(DurationRangeMatcherList value, JsonGenerator jgen, SerializationContext provider) {
             if (value.getMatch() != MatcherList.DEFAULT_MATCH) {
                 jgen.writeStartObject();
-                jgen.writeArrayFieldStart("value");
+                jgen.writeArrayPropertyStart("value");
                 for (DurationRangeMatcher matcher : value.asList()) {
-                    jgen.writeObject(matcher);
+                    jgen.writePOJO(matcher);
                 }
                 jgen.writeEndArray();
-                jgen.writeStringField("match", value.getMatch().name());
+                jgen.writeStringProperty("match", value.getMatch().name());
                 jgen.writeEndObject();
             } else {
                 jgen.writeStartArray();
                 for (DurationRangeMatcher matcher : value.asList()) {
-                    jgen.writeObject(matcher);
+                    jgen.writePOJO(matcher);
                 }
                 jgen.writeEndArray();
 
@@ -41,29 +46,28 @@ public class DurationRangeMatcherListJson {
         }
     }
 
-    public static class Deserializer extends JsonDeserializer<DurationRangeMatcherList> {
+    public static class Deserializer extends ValueDeserializer<DurationRangeMatcherList> {
 
         @Override
-        public DurationRangeMatcherList deserialize(JsonParser jp, DeserializationContext ctxt) throws IOException {
-            if (jp.getParsingContext().inObject()) {
+        public DurationRangeMatcherList deserialize(JsonParser jp, DeserializationContext ctxt) {
+            if (jp.streamReadContext().inObject()) {
                 JsonNode jsonNode = jp.readValueAsTree();
                 JsonNode m = jsonNode.get("match");
-                Match match = m == null ? Match.MUST : Match.valueOf(m.asText().toUpperCase());
+                Match match = m == null ? Match.MUST : Match.valueOf(m.asString().toUpperCase());
 
                 List<DurationRangeMatcher> list = new ArrayList<>();
                 if (jsonNode.has("value")) {
                     for (JsonNode child : jsonNode.get("value")) {
-                        DurationRangeMatcher dm = jp.getCodec().readValue(child.traverse(), DurationRangeMatcher.class);
+                        DurationRangeMatcher dm = ParserUtil.treeToValue(jp, child, DurationRangeMatcher.class);
                         list.add(dm);
                     }
                 } else {
-                    list.add(jp.getCodec().readValue(jsonNode.traverse(), DurationRangeMatcher.class));
+                    list.add(ParserUtil.treeToValue(jp, jsonNode, DurationRangeMatcher.class));
                 }
                 return new DurationRangeMatcherList(list, match);
-            } else if (jp.getParsingContext().inArray()) {
+            } else if (jp.streamReadContext().inArray()) {
                 List<DurationRangeMatcher> list = new ArrayList<>();
-                jp.clearCurrentToken();
-                Iterator<DurationRangeMatcher> i = jp.readValuesAs(DurationRangeMatcher.class);
+                Iterator<DurationRangeMatcher> i = ParserUtil.readArrayValues(jp, DurationRangeMatcher.class);
                 while (i.hasNext()) {
                     list.add(i.next());
                 }

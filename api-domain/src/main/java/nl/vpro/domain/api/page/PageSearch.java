@@ -11,6 +11,7 @@ import jakarta.xml.bind.annotation.*;
 
 import org.checkerframework.checker.nullness.qual.Nullable;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonSetter;
 
 import nl.vpro.domain.api.*;
@@ -98,7 +99,7 @@ public class PageSearch extends AbstractTextSearch<Page> {
     private AssociationSearchList referrals;
 
     @lombok.Builder
-    private  PageSearch(
+    private PageSearch(
         @Valid SimpleTextMatcher text,
         TextMatcherList broadcasters,
         TextMatcherList types,

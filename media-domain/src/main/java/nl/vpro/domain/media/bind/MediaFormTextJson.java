@@ -1,19 +1,21 @@
 package nl.vpro.domain.media.bind;
 
-import java.io.IOException;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.ValueSerializer;
 
-import com.fasterxml.jackson.core.*;
-import com.fasterxml.jackson.databind.*;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.core.*;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.node.ObjectNode;
 
 import nl.vpro.domain.media.search.MediaFormText;
 
 public class MediaFormTextJson {
 
-    public static class Serializer extends JsonSerializer<MediaFormText> {
+    public static class Serializer extends ValueSerializer<MediaFormText> {
 
         @Override
-        public void serialize(MediaFormText mediaFormText, JsonGenerator jsonGenerator, SerializerProvider serializerProvider) throws IOException {
+        public void serialize(MediaFormText mediaFormText, JsonGenerator jsonGenerator, SerializationContext serializerProvider) {
             if (!mediaFormText.needsAttributes()) {
                 if (mediaFormText.getValue() != null) {
                     jsonGenerator.writeString(mediaFormText.getValue());
@@ -22,35 +24,35 @@ public class MediaFormTextJson {
                 }
             } else {
                 jsonGenerator.writeStartObject();
-                jsonGenerator.writeStringField("value", mediaFormText.getValue());
+                jsonGenerator.writeStringProperty("value", mediaFormText.getValue());
                 if (mediaFormText.getBooleanOperator() != null) {
-                    jsonGenerator.writeStringField("booleanOperator", mediaFormText.getBooleanOperator().name());
+                    jsonGenerator.writeStringProperty("booleanOperator", mediaFormText.getBooleanOperator().name());
                 }
                 if (mediaFormText.getExactMatching() != null) {
-                    jsonGenerator.writeBooleanField("exactMatching", mediaFormText.getExactMatching());
+                    jsonGenerator.writeBooleanProperty("exactMatching", mediaFormText.getExactMatching());
                 }
                 if (mediaFormText.getImplicitWildcard() != null) {
-                    jsonGenerator.writeBooleanField("implicitWildcard", mediaFormText.getImplicitWildcard());
+                    jsonGenerator.writeBooleanProperty("implicitWildcard", mediaFormText.getImplicitWildcard());
                   }
                 jsonGenerator.writeEndObject();
             }
         }
     }
 
-    public static class Deserializer extends JsonDeserializer<MediaFormText> {
+    public static class Deserializer extends ValueDeserializer<MediaFormText> {
 
         @Override
-        public MediaFormText deserialize(JsonParser jsonParser, DeserializationContext deserializationContext) throws IOException {
+        public MediaFormText deserialize(JsonParser jsonParser, DeserializationContext deserializationContext) {
             JsonToken token = jsonParser.currentToken();
             if (token.isScalarValue()) {
                 return new MediaFormText(jsonParser.readValueAs(String.class));
             } else {
                 ObjectNode treeNode = jsonParser.readValueAsTree();
-                String text = treeNode.get("value").asText();
+                String text = treeNode.get("value").asString();
                 MediaFormText formText = new MediaFormText(text);
                 if (treeNode.has("booleanOperator")) {
                     MediaFormText.BooleanOperator booleanOperator =
-                        MediaFormText.BooleanOperator.valueOf(treeNode.get("booleanOperator").asText());
+                        MediaFormText.BooleanOperator.valueOf(treeNode.get("booleanOperator").asString());
                     formText.setBooleanOperator(booleanOperator);;
                 }
                 if (treeNode.has("exactMatching")) {

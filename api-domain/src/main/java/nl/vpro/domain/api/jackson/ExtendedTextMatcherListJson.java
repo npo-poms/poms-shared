@@ -4,14 +4,13 @@
  */
 package nl.vpro.domain.api.jackson;
 
-import java.io.IOException;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.ValueSerializer;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
 
 import nl.vpro.domain.api.ExtendedTextMatcher;
 import nl.vpro.domain.api.ExtendedTextMatcherList;
@@ -30,15 +29,15 @@ public class ExtendedTextMatcherListJson extends AbstractTextMatcherListJson<Ext
     }
 
 
-    public static class Serializer extends JsonSerializer<ExtendedTextMatcherList> {
+    public static class Serializer extends ValueSerializer<ExtendedTextMatcherList> {
         @Override
-        public void serialize(ExtendedTextMatcherList value, JsonGenerator gen, SerializerProvider serializers) throws IOException {
+        public void serialize(ExtendedTextMatcherList value, JsonGenerator gen, SerializationContext serializers) {
             LIST_SERIALIZER.serialize(value, gen);
         }
     }
-    public static class Deserializer extends JsonDeserializer<ExtendedTextMatcherList> {
+    public static class Deserializer extends ValueDeserializer<ExtendedTextMatcherList> {
         @Override
-        public ExtendedTextMatcherList deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
+        public ExtendedTextMatcherList deserialize(JsonParser p, DeserializationContext ctxt) {
             return LIST_SERIALIZER.deserialize(p);
         }
     }

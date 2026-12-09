@@ -13,15 +13,15 @@ import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 
 import org.checkerframework.checker.nullness.qual.Nullable;
 
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 import com.google.common.base.MoreObjects;
 
 import nl.vpro.domain.api.Match;
 import nl.vpro.domain.api.RangeMatcher;
 import nl.vpro.domain.media.Channel;
 import nl.vpro.domain.media.ScheduleEvent;
-import nl.vpro.jackson2.StringInstantToJsonTimestamp;
+import nl.vpro.jackson3.StringInstantToJsonTimestamp;
 import nl.vpro.xml.bind.InstantXmlAdapter;
 
 /**

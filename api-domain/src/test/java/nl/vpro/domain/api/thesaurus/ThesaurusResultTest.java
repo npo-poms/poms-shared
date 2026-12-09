@@ -7,14 +7,14 @@ import org.junit.jupiter.api.Test;
 import nl.vpro.domain.gtaa.GTAAGeographicName;
 import nl.vpro.domain.gtaa.GTAAPerson;
 import nl.vpro.domain.gtaa.GTAAConcept;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
 class ThesaurusResultTest {
 
     @Test
     void json() {
-        Jackson2TestUtil.roundTripAndSimilar(new ThesaurusResult<GTAAConcept>(
+        Jackson3TestUtil.roundTripAndSimilar(new ThesaurusResult<GTAAConcept>(
             Arrays.asList(
                 GTAAPerson.builder().build(),
                 GTAAGeographicName.builder().build()), 10), """

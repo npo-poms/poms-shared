@@ -20,10 +20,14 @@ import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.parallel.*;
 import org.skyscreamer.jsonassert.JSONAssert;
 import org.skyscreamer.jsonassert.JSONCompareMode;
+import tools.jackson.databind.DatabindException;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.*;
-import com.fasterxml.jackson.databind.node.*;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.node.ObjectNode;
 
 import nl.vpro.domain.bind.PublicationFilter;
 import nl.vpro.domain.classification.ClassificationServiceLocator;
@@ -32,8 +36,8 @@ import nl.vpro.domain.media.support.*;
 import nl.vpro.domain.subtitles.SubtitlesType;
 import nl.vpro.domain.user.Editor;
 import nl.vpro.i18n.Locales;
-import nl.vpro.jackson2.Jackson2Mapper;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.jackson3.Jackson3Mapper;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static nl.vpro.domain.Changeables.CLOCK;
@@ -79,7 +83,7 @@ class MediaObjectJsonSchemaTest {
             .type(ProgramType.CLIP)
             .mid("MID_000001")
             .build();
-        Jackson2TestUtil.roundTripAndSimilarAndEquals(program, expected);
+        Jackson3TestUtil.roundTripAndSimilarAndEquals(program, expected);
     }
 
 
@@ -89,7 +93,7 @@ class MediaObjectJsonSchemaTest {
     void unknownType() throws Exception {
         String odd = "{\"objectType\":\"program\",\"type\": \"FOOBAR\",\"embeddable\":true,\"broadcasters\":[],\"genres\":[],\"countries\":[],\"languages\":[] }";
 
-        Program program = Jackson2Mapper.getLenientInstance().readValue(odd, Program.class);
+        Program program = Jackson3Mapper.getLenientInstance().mapper().readValue(odd, Program.class);
         assertThat(program.getType()).isNull();
     }
 
@@ -188,7 +192,7 @@ class MediaObjectJsonSchemaTest {
 
         Program program = program().lean().withGeoRestrictions().build();
 
-        Program rounded = Jackson2TestUtil.roundTripAndSimilar(program, expected);
+        Program rounded = Jackson3TestUtil.roundTripAndSimilar(program, expected);
         assertThat(rounded.getGeoRestrictions()).hasSize(3);
         assertThat(rounded.getGeoRestrictions().first()).isEqualTo(program.getGeoRestrictions().first());
         assertThat(rounded.getGeoRestrictions().contains(program.getGeoRestrictions().first())).isTrue();
@@ -224,7 +228,7 @@ class MediaObjectJsonSchemaTest {
     }
 
     @Test
-    void unmarshalPredictions() throws JsonProcessingException {
+    void unmarshalPredictions() {
         String input = """
             {
               "objectType" : "program",
@@ -251,7 +255,7 @@ class MediaObjectJsonSchemaTest {
               "publishDate" : 1425603600000
             }
         """;
-        Program program = Jackson2Mapper.getLenientInstance().readerFor(Program.class).readValue(input);
+        Program program = Jackson3Mapper.getLenientInstance().readerFor(Program.class).readValue(input);
         assertThat(program.getPredictions()).hasSize(1);
         assertThat(program.getPredictionsForXml()).hasSize(1);
     }
@@ -259,7 +263,7 @@ class MediaObjectJsonSchemaTest {
     @Test
     void backwardsCompatibleUnmarshalPredictions() throws IOException {
         String backwards = "{\"objectType\":\"program\",\"embeddable\":true,\"broadcasters\":[],\"genres\":[],\"hasSubtitles\":false,\"countries\":[],\"languages\":[],\"predictions\":[\"INTERNETVOD\"]}";
-        Program program = Jackson2Mapper.getInstance().readValue(new StringReader(backwards), Program.class);
+        Program program = Jackson3Mapper.getInstance().mapper().readValue(new StringReader(backwards), Program.class);
         assertThat(program.getPredictions()
             .iterator()
             .next()
@@ -332,7 +336,7 @@ class MediaObjectJsonSchemaTest {
         Program program = program().lean().withTitles().build();
         String actual = toPublisherJson(program);
 
-        Jackson2TestUtil.assertThatJson(actual).isSimilarTo(expected);
+        Jackson3TestUtil.assertThatJson(actual).isSimilarTo(expected);
     }
 
     @Test
@@ -361,7 +365,7 @@ class MediaObjectJsonSchemaTest {
     void reverseGenres() throws Exception {
         String input = "{\"objectType\":\"program\",\"embeddable\":true,\"broadcasters\":[],\"genres\":[{\"id\":\"3.0.1.7.21\",\"terms\":[\"Informatief\",\"Nieuws/actualiteiten\"]},{\"id\":\"3.0.1.8.25\",\"terms\":[\"Documentaire\",\"Natuur\"]}]}";
 
-        Program program = Jackson2Mapper.getInstance().readerFor(Program.class).readValue(input);
+        Program program = Jackson3Mapper.getInstance().readerFor(Program.class).readValue(input);
 
         assertThat(program.getGenres()).hasSize(2);
         assertThat(program.getGenres().first().getTermId()).isEqualTo("3.0.1.7.21");
@@ -613,7 +617,7 @@ class MediaObjectJsonSchemaTest {
             ).build();
 
 
-        Program unmarshalled = Jackson2TestUtil.assertThatJson(Jackson2Mapper.getPrettyPublisherInstance(), program).isSimilarTo(expected).get();
+        Program unmarshalled = Jackson3TestUtil.assertThatJson(Jackson3Mapper.getPrettyPublisherInstance().mapper(), program).isSimilarTo(expected).get();
         assertThat(unmarshalled.getScheduleEvents().first().getParent()).isNotNull();
     }
 
@@ -641,7 +645,7 @@ class MediaObjectJsonSchemaTest {
 
         String actual = toApiJson(program);
 
-        Jackson2TestUtil.assertJsonEquals(expected, actual);
+        Jackson3TestUtil.assertJsonEquals(expected, actual);
     }
 
     @Test
@@ -680,7 +684,7 @@ class MediaObjectJsonSchemaTest {
         String actual = toPublisherJson(program);
 
         assertJsonEquals(expected, actual);
-        Jackson2TestUtil.roundTripAndSimilar(location,
+        Jackson3TestUtil.roundTripAndSimilar(location,
             """
                 {
                    "programUrl" : "2",
@@ -774,7 +778,7 @@ class MediaObjectJsonSchemaTest {
     void ageRatingUnknown() throws Exception {
         String odd = "{\"objectType\":\"program\",\"urn\":\"urn:vpro:media:program:100\",\"embeddable\":true,\"broadcasters\":[],\"genres\":[],\"countries\":[],\"languages\":[],\"ageRating\":\"17\"}";
 
-        Program program = Jackson2Mapper.getLenientInstance().readValue(odd, Program.class);
+        Program program = Jackson3Mapper.getLenientInstance().mapper().readValue(odd, Program.class);
         assertThat(program.getAgeRating()).isNull();
     }
 
@@ -807,9 +811,9 @@ class MediaObjectJsonSchemaTest {
         assertThatThrownBy(() -> {
             String expected = "{\"urn\":\"urn:vpro:media:group:100\",\"embeddable\":true,\"broadcasters\":[],\"genres\":[],\"hasSubtitles\":false,\"countries\":[],\"languages\":[],\"isOrdered\":true}";
 
-            MediaObject mo = Jackson2Mapper.getInstance().readValue(expected, MediaObject.class);
+            MediaObject mo = Jackson3Mapper.getInstance().mapper().readValue(expected, MediaObject.class);
             log.info("{}", mo);
-        }).isInstanceOf(JsonMappingException.class);
+        }).isInstanceOf(DatabindException.class);
 
 
     }
@@ -882,7 +886,7 @@ class MediaObjectJsonSchemaTest {
             .build();
         program.getLocations().first().setPublishStartInstant(LocalDateTime.of(2017, 2, 16, 12, 23).atZone(Schedule.ZONE_ID).toInstant());
 
-        Program out = Jackson2TestUtil.roundTripAndSimilar(program, expected);
+        Program out = Jackson3TestUtil.roundTripAndSimilar(program, expected);
         assertThat(out.getLocations().first().getDuration()).isEqualTo(Duration.of(10, ChronoUnit.MINUTES));
         assertThat(out.getLocations().first().getOffset()).isEqualTo(Duration.of(13, ChronoUnit.MINUTES));
 
@@ -923,7 +927,7 @@ class MediaObjectJsonSchemaTest {
             }""";
 
 
-        Program program = Jackson2Mapper.getLenientInstance().readerFor(Program.class).readValue(example);
+        Program program = Jackson3Mapper.getLenientInstance().readerFor(Program.class).readValue(example);
 
         assertThat(program.getLocations().first().getOwner()).isNull();
 
@@ -933,32 +937,32 @@ class MediaObjectJsonSchemaTest {
     @Test
     void withIntentions() throws Exception {
 
-        JsonNode jsonNode = Jackson2Mapper.getLenientInstance().readTree(getClass().getResourceAsStream("/intention-scenarios.json"));
+        JsonNode jsonNode = Jackson3Mapper.getLenientInstance().mapper().readTree(getClass().getResourceAsStream("/intention-scenarios.json"));
 
         JsonNode  expected = jsonNode.get("mediaWithTwoIntention");
         Program program = program().lean().withIntentions().build();
 
 
-        Jackson2TestUtil.roundTripAndSimilar(program, expected);
+        Jackson3TestUtil.roundTripAndSimilar(program, expected);
 
-        Program marshalled = Jackson2Mapper.getInstance().readValue(toPublisherJson(program), Program.class);
+        Program marshalled = Jackson3Mapper.getInstance().mapper().readValue(toPublisherJson(program), Program.class);
         assertEquals(marshalled.intentions, program.intentions);
     }
 
     @Test
     void withGeoLocations() throws Exception {
 
-        JsonNode expected = Jackson2Mapper.getLenientInstance().readTree(getClass().getResourceAsStream("/geolocations-media-with-two-geolocations.json"));
+        JsonNode expected = Jackson3Mapper.getLenientInstance().mapper().readTree(getClass().getResourceAsStream("/geolocations-media-with-two-geolocations.json"));
 
         Program program = program().lean().withGeoLocations().build();
 
-        Jackson2TestUtil.roundTripAndSimilar(Jackson2Mapper.getPublisherInstance(), program, expected);
+        Jackson3TestUtil.roundTripAndSimilar(Jackson3Mapper.getPublisherInstance().mapper(), program, expected);
 
     }
 
     @Test
     void marshalWithFullGeoLocations() throws Exception {
-        JsonNode expected = Jackson2Mapper.getLenientInstance().readTree(getClass().getResourceAsStream("/geolocations-media-with-one-full-geolocations.json"));
+        JsonNode expected = Jackson3Mapper.getLenientInstance().mapper().readTree(getClass().getResourceAsStream("/geolocations-media-with-one-full-geolocations.json"));
 
         GeoLocation value = GeoLocation.builder()
                 .role(GeoRoleType.RECORDED_IN)
@@ -967,8 +971,8 @@ class MediaObjectJsonSchemaTest {
         SortedSet<GeoLocations> geoLocations =
             Stream.of(GeoLocations.builder().owner(OwnerType.BROADCASTER).value(value).build())
                 .collect(Collectors.toCollection(TreeSet::new));
-        JsonNode actual = Jackson2Mapper.getLenientInstance().valueToTree(geoLocations);
-        Jackson2TestUtil.assertThatJson(actual).isSimilarTo(expected);
+        JsonNode actual = Jackson3Mapper.getLenientInstance().mapper().valueToTree(geoLocations);
+        Jackson3TestUtil.assertThatJson(actual).isSimilarTo(expected);
     }
 
     @Test
@@ -986,7 +990,7 @@ class MediaObjectJsonSchemaTest {
           }
           """;
 
-        GeoLocations actualGeoLocations = Jackson2Mapper.getStrictInstance().readerFor(GeoLocations.class).readValue(new StringReader(geoLocationsJson));
+        GeoLocations actualGeoLocations = Jackson3Mapper.getStrictInstance().readerFor(GeoLocations.class).readValue(new StringReader(geoLocationsJson));
         GeoLocation value = GeoLocation.builder()
                 .role(GeoRoleType.RECORDED_IN)
                 .name("myName").scopeNote("myDescription").uri("myuri").gtaaStatus(GTAAStatus.approved)
@@ -1026,7 +1030,7 @@ class MediaObjectJsonSchemaTest {
         program.getAvailableSubtitles().add(new AvailableSubtitles(Locales.DUTCH,
             SubtitlesType.TRANSLATION));
 
-        Program out = Jackson2TestUtil.roundTripAndSimilar(program, pretty(media));
+        Program out = Jackson3TestUtil.roundTripAndSimilar(program, pretty(media));
         assertEquals(2, out.getAvailableSubtitles().size());
 
         List<AvailableSubtitles> availableSubtitles = new ArrayList<>(out.getAvailableSubtitles());
@@ -1037,8 +1041,8 @@ class MediaObjectJsonSchemaTest {
         assertEquals(SubtitlesType.TRANSLATION, availableSubtitles.get(1).getType());
 
     }
-    private String pretty(ObjectNode node) throws JsonProcessingException {
-        ObjectMapper mapper = new ObjectMapper();
+    private String pretty(ObjectNode node) {
+        ObjectMapper mapper = new JsonMapper();
         return mapper.writerWithDefaultPrettyPrinter().writeValueAsString(node);
     }
 
@@ -1046,7 +1050,7 @@ class MediaObjectJsonSchemaTest {
     void withCredits() {
         Program program = program().lean().withCredits().build();
 
-        Program rounded = Jackson2TestUtil.roundTripAndSimilar(program, """
+        Program rounded = Jackson3TestUtil.roundTripAndSimilar(program, """
             {
               "objectType" : "program",
               "embeddable" : true,
@@ -1098,12 +1102,12 @@ class MediaObjectJsonSchemaTest {
     @Test
     void unmarshalOf() throws IOException {
         String example = "{\"tags\":[\"gepensioneerd\",\"Nell Koppen\",\"oudere werknemers\",\"pensioen\",\"vakbond\",\"werk\",\"werknemers\",\"Wim van den Brink\"],\"mid\":\"POMS_NOS_583461\",\"titles\":[{\"value\":\"De Laatste Dag\",\"owner\":\"BROADCASTER\",\"type\":\"MAIN\"}],\"avType\":\"AUDIO\",\"images\":[{\"description\":\"Pensioen\",\"imageUri\":\"urn:vpro:image:487099\",\"urn\":\"urn:vpro:media:image:43659204\",\"width\":640,\"publishStart\":1404943200000,\"type\":\"PICTURE\",\"highlighted\":false,\"title\":\"De laatste dag\",\"workflow\":\"PUBLISHED\",\"lastModified\":1404995300720,\"creationDate\":1404995300669,\"owner\":\"BROADCASTER\",\"height\":426}],\"urn\":\"urn:vpro:media:program:43659132\",\"genres\":[{\"id\":\"3.0.1.7\",\"terms\":[\"Informatief\"]},{\"id\":\"3.0.1.8\",\"terms\":[\"Documentaire\"]}],\"embeddable\":true,\"publishStart\":133916400000,\"type\":\"BROADCAST\",\"duration\":2400000,\"hasSubtitles\":false,\"countries\":[],\"objectType\":\"program\",\"locations\":[{\"programUrl\":\"http://download.omroep.nl/vpro/algemeen/woord/woord_radio/Delaatstedag1.mp3\",\"avAttributes\":{\"avFileFormat\":\"MP3\"},\"creationDate\":1404994995386,\"lastModified\":1404994995456,\"workflow\":\"PUBLISHED\",\"owner\":\"BROADCASTER\",\"urn\":\"urn:vpro:media:location:43659159\"}],\"workflow\":\"PUBLISHED\",\"lastModified\":1404995300722,\"sortDate\":133916400000,\"languages\":[],\"descriptions\":[{\"value\":\"Eerste van twee documentaires over pensionering en\\ngepensioneerden. In dit programma wordt gesproken over 'het\\nzwarte gat' waarin de 65-jarige werknemer valt na zijn\\nafscheid van het bedrijf. Als deskundigen komen aan het\\nwoord: gerontoloog prof. Schreuder, die een vrijwillige\\npensionering bepleit; voorlichter Maurice Akkermans van de\\nFederatie Bejaardenbeleid; een vakbondsman en een\\nwetenschappelijk medewerker. Afgewisseld met enkele\\nervaringen van zojuist gepensioneerden en hun vrouwen. Tevens\\neen gesprek met het acteursechtpaar Nell Koppen (62) en Wim\\nvan den Brink (65) en, onaangekondigd, een reactie door\\nprogrammamaker Bob Uschi (62). Met opnamen gemaakt tijdens\\nafscheidsrecepties.\",\"owner\":\"BROADCASTER\",\"type\":\"MAIN\"}],\"creationDate\":1404994811838,\"broadcasters\":[{\"id\":\"NOS\",\"value\":\"NOS\"}]}";
-        Jackson2Mapper.getInstance().readValue(new StringReader(example), MediaObject.class);
+        Jackson3Mapper.getInstance().mapper().readValue(new StringReader(example), MediaObject.class);
     }
 
     @Test
     void segmentWithEverything() throws Exception {
-        Jackson2TestUtil.roundTripAndSimilar(Jackson2Mapper.getPrettyPublisherInstance(),
+        Jackson3TestUtil.roundTripAndSimilar(Jackson3Mapper.getPrettyPublisherInstance().mapper(),
             MediaTestDataBuilder
                 .segment()
                 .withEverything()
@@ -1121,7 +1125,7 @@ class MediaObjectJsonSchemaTest {
         StringWriter programJson = new StringWriter();
         IOUtils.copy(getClass().getResourceAsStream("/program-with-everything.json"), programJson, UTF_8);
 
-        final Program rounded  = Jackson2TestUtil.roundTripAndSimilarAndEquals(program, programJson.toString());
+        final Program rounded  = Jackson3TestUtil.roundTripAndSimilarAndEquals(program, programJson.toString());
 
         assertThat(rounded.getLocations().first().getId()).isEqualTo(6);
         assertThat(rounded.getMemberOf().first().getType()).isEqualTo(MediaType.SEASON);
@@ -1135,7 +1139,7 @@ class MediaObjectJsonSchemaTest {
                 .program()
                 .withEverything()
                 .build();
-        Program rounded  = Jackson2TestUtil.roundTripAndSimilarAndEquals(Jackson2Mapper.getPublisherInstance(), program, programJson.toString());
+        Program rounded  = Jackson3TestUtil.roundTripAndSimilarAndEquals(Jackson3Mapper.getPublisherInstance().mapper(), program, programJson.toString());
         assertThat(rounded.getLocations().first().getId()).isEqualTo(6);
         assertThat(rounded.getMemberOf().first().getType()).isEqualTo(MediaType.SEASON);
     }
@@ -1157,7 +1161,7 @@ class MediaObjectJsonSchemaTest {
             )
             .build()
             ;
-        Jackson2TestUtil.assertThatJson(Jackson2Mapper.getPrettyPublisherInstance(), p)
+        Jackson3TestUtil.assertThatJson(Jackson3Mapper.getPrettyPublisherInstance().mapper(), p)
             .withoutRemarshalling()
             .isSimilarTo("""
                 {
@@ -1188,7 +1192,7 @@ class MediaObjectJsonSchemaTest {
 
             .memberOf(MemberRef.builder().type(MediaType.SEASON).build()).build();
 
-        Jackson2TestUtil.roundTripAndSimilar(program, """
+        Jackson3TestUtil.roundTripAndSimilar(program, """
             {
               "objectType" : "program",
               "workflow" : "FOR_PUBLICATION",
@@ -1217,7 +1221,7 @@ class MediaObjectJsonSchemaTest {
 
         Program program = program().lean().withRelations().build();
 
-        Jackson2TestUtil.roundTripAndSimilar(program, """
+        Jackson3TestUtil.roundTripAndSimilar(program, """
             {
               "objectType" : "program",
               "embeddable" : true,
@@ -1274,21 +1278,21 @@ class MediaObjectJsonSchemaTest {
             .mid("MID_000001")
             .build();
         program.setAdoptQualityFromPlus(true);
-        Jackson2TestUtil.roundTripAndSimilarAndEquals(program, expected);
+        Jackson3TestUtil.roundTripAndSimilarAndEquals(program, expected);
     }
 
-    private String toJson(Jackson2Mapper mapper, MediaObject program) throws IOException {
+    private String toJson(Jackson3Mapper mapper, MediaObject program) throws IOException {
         StringWriter writer = new StringWriter();
-        mapper.writeValue(writer, program);
+        mapper.mapper().writeValue(writer, program);
         return writer.toString();
     }
 
     private String toPublisherJson(MediaObject program) throws IOException {
-        return toJson(Jackson2Mapper.getPrettyPublisherInstance(), program);
+        return toJson(Jackson3Mapper.getPrettyPublisherInstance(), program);
     }
 
     private String toApiJson(MediaObject program) throws IOException {
-        return toJson(Jackson2Mapper.getPrettyInstance(), program);
+        return toJson(Jackson3Mapper.getPrettyInstance(), program);
     }
 
     @SneakyThrows

@@ -1,11 +1,11 @@
 package nl.vpro.domain.api.jackson;
 
-import nl.vpro.jackson2.Jackson2Mapper;
 import org.junit.jupiter.api.Test;
 
 import nl.vpro.domain.api.ExtendedTextMatcher;
 import nl.vpro.domain.api.ExtendedTextMatcherList;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.jackson3.Jackson3Mapper;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 
 import java.io.StringWriter;
 
@@ -22,7 +22,7 @@ class ExtendedTextMatcherListJsonTest {
         ExtendedTextMatcherList in = new ExtendedTextMatcherList(new ExtendedTextMatcher("title"));
 
         StringWriter writer = new StringWriter();
-        Jackson2Mapper.getInstance().writeValue(writer, in);
+        Jackson3Mapper.getInstance().mapper().writeValue(writer, in);
 
         assertThat(writer.toString()).isEqualTo("\"title\"");
     }
@@ -31,7 +31,7 @@ class ExtendedTextMatcherListJsonTest {
     void getValueJsonIgnoreCase() {
         ExtendedTextMatcherList in = new ExtendedTextMatcherList(new ExtendedTextMatcher("title", false));
 
-        ExtendedTextMatcherList out = Jackson2TestUtil.roundTripAndSimilar(in, """
+        ExtendedTextMatcherList out = Jackson3TestUtil.roundTripAndSimilar(in, """
             {
               "value" : "title",
               "caseSensitive" : false

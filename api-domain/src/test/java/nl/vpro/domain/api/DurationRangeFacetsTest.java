@@ -10,7 +10,7 @@ import java.time.Duration;
 
 import org.junit.jupiter.api.Test;
 
-import nl.vpro.jackson2.Jackson2Mapper;
+import nl.vpro.jackson3.Jackson3Mapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -23,7 +23,7 @@ class DurationRangeFacetsTest {
     @Test
     void jsonArray() throws Exception {
         Reader reader = new StringReader("[{\"name\":\"My range\",\"begin\":100,\"end\":200}]");
-        DurationRangeFacets<AbstractSearch> facet = (DurationRangeFacets<AbstractSearch>) Jackson2Mapper.getInstance().readValue(reader, DurationRangeFacets.class);
+        DurationRangeFacets<AbstractSearch> facet = (DurationRangeFacets<AbstractSearch>) Jackson3Mapper.getInstance().mapper().readValue(reader, DurationRangeFacets.class);
         assertThat(facet.getRanges()).containsOnly(new DurationRangeFacetItem("My range", Duration.ofMillis(100), Duration.ofMillis(200)));
     }
 

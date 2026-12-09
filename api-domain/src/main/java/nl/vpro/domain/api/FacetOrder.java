@@ -4,7 +4,6 @@
  */
 package nl.vpro.domain.api;
 
-import java.io.IOException;
 import java.util.Comparator;
 
 import jakarta.xml.bind.annotation.XmlEnum;
@@ -13,10 +12,10 @@ import jakarta.xml.bind.annotation.adapters.XmlAdapter;
 import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 
 import org.apache.commons.lang3.ObjectUtils;
+import tools.jackson.databind.ValueDeserializer;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
 
 /**
  *
@@ -96,11 +95,11 @@ public enum FacetOrder {
 }
 
 // not needed, jackson seems to use the XmlAdapter
-class FacetDeserializer extends JsonDeserializer<FacetOrder> {
+class FacetDeserializer extends ValueDeserializer<FacetOrder> {
 
     @Override
-    public FacetOrder deserialize(JsonParser jp, DeserializationContext ctxt) throws IOException {
-        return FacetOrder.backwardCompatibleValueOf(FacetOrder.FacetOrderBackwards.valueOf(jp.getText()));
+    public FacetOrder deserialize(JsonParser jp, DeserializationContext ctxt) {
+        return FacetOrder.backwardCompatibleValueOf(FacetOrder.FacetOrderBackwards.valueOf(jp.getString()));
     }
 }
 class FacetAdapter extends XmlAdapter<FacetOrder.FacetOrderBackwards, FacetOrder>{

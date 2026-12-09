@@ -10,8 +10,8 @@ import org.meeuw.theories.ComparableTheory;
 
 import nl.vpro.domain.media.support.TextualType;
 import nl.vpro.domain.media.update.Validation;
-import nl.vpro.jackson2.Jackson2Mapper;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.jackson3.Jackson3Mapper;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
 import static java.time.LocalDateTime.of;
@@ -73,7 +73,7 @@ class ScheduleEventTest implements ComparableTheory<ScheduleEvent> {
             .repeat(Repeat.rerun("herhaling"))
             .build();
 
-        Jackson2TestUtil.roundTripAndSimilar(e, """
+        Jackson3TestUtil.roundTripAndSimilar(e, """
             {
                "channel" : "NED1",
                "start" : 1503928260000,
@@ -88,7 +88,7 @@ class ScheduleEventTest implements ComparableTheory<ScheduleEvent> {
 
 
     /**
-     * We explicitly annotated {@link Channel} with {@link nl.vpro.jackson2.BackwardsCompatibleJsonEnum}, causing that the XmlEnumValue is not used.
+     * We explicitly annotated {@link Channel} with {@link nl.vpro.jackson3.BackwardsCompatibleJsonEnum}, causing that the XmlEnumValue is not used.
      * <p>
      * We could consider changing this, bug for now it is like this.
      */
@@ -100,7 +100,7 @@ class ScheduleEventTest implements ComparableTheory<ScheduleEvent> {
             .duration(Duration.ofMinutes(10))
             .build();
 
-        Jackson2TestUtil.roundTripAndSimilar(e, """
+        Jackson3TestUtil.roundTripAndSimilar(e, """
             {
               "channel" : "_10TB",
               "start" : 1503928260000,
@@ -117,7 +117,7 @@ class ScheduleEventTest implements ComparableTheory<ScheduleEvent> {
             .duration(Duration.ofDays(800))
             .build();
 
-        Jackson2TestUtil.roundTripAndSimilar(e, """
+        Jackson3TestUtil.roundTripAndSimilar(e, """
             {
               "channel" : "NED1",
               "start" : 1503928260000,
@@ -138,7 +138,7 @@ class ScheduleEventTest implements ComparableTheory<ScheduleEvent> {
             .secondaryLifestyle(new SecondaryLifestyle("secondary lifestyle"))
             .build();
 
-        Jackson2TestUtil.roundTripAndSimilar(Jackson2Mapper.getPrettyPublisherInstance(), e, """
+        Jackson3TestUtil.roundTripAndSimilar(Jackson3Mapper.getPrettyPublisherInstance().mapper(), e, """
             {
               "titles" : [ {
                 "value" : "scheduleEventTitle",

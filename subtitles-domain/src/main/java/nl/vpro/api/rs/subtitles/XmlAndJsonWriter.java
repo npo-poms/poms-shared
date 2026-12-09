@@ -14,11 +14,11 @@ import jakarta.ws.rs.ext.MessageBodyWriter;
 import jakarta.ws.rs.ext.Provider;
 import jakarta.xml.bind.JAXB;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import nl.vpro.domain.subtitles.StandaloneCue;
 import nl.vpro.domain.subtitles.Subtitles;
-import nl.vpro.jackson2.Jackson2Mapper;
+import nl.vpro.jackson3.Jackson3Mapper;
 
 /**
  * @author Michiel Meeuwissen
@@ -41,7 +41,7 @@ public class XmlAndJsonWriter implements MessageBodyWriter<Iterator<StandaloneCu
 
     }
 
-    private static final ObjectMapper MAPPER = Jackson2Mapper.getInstance();
+    private static final ObjectMapper MAPPER = Jackson3Mapper.getInstance().mapper();
 
 
     @Override

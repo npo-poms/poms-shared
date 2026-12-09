@@ -68,7 +68,7 @@ public class Email implements Serializable, Supplier<String>, MutableOwnable, Up
     public Email() {
     }
 
-    @JsonCreator
+    @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     public Email(@NonNull String email) {
         this(email, OwnerType.BROADCASTER);
     }

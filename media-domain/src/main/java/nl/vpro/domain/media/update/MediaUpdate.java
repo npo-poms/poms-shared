@@ -26,8 +26,8 @@ import org.checkerframework.checker.nullness.qual.*;
 import org.meeuw.i18n.regions.bind.jaxb.Code;
 
 import com.fasterxml.jackson.annotation.*;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 import nl.vpro.domain.*;
 import nl.vpro.domain.media.Location;
@@ -43,7 +43,7 @@ import nl.vpro.domain.user.Portal;
 import nl.vpro.domain.user.validation.BroadcasterValidation;
 import nl.vpro.domain.validation.ValidEmbargo;
 import nl.vpro.i18n.validation.MustDisplay;
-import nl.vpro.jackson2.StringInstantToJsonTimestamp;
+import nl.vpro.jackson3.StringInstantToJsonTimestamp;
 import nl.vpro.util.*;
 import nl.vpro.validation.*;
 import nl.vpro.xml.bind.DurationXmlAdapter;

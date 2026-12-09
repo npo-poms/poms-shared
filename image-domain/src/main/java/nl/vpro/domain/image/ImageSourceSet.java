@@ -5,12 +5,11 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 
 /**
  * Represents a set of {@link ImageSource}s
  */
-@JsonSerialize
+
 public class ImageSourceSet extends AbstractMap<ImageSource.Key, ImageSource> {
 
     final Map<ImageSource.Key, ImageSource> imageSources;

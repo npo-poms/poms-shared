@@ -10,7 +10,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 import nl.vpro.util.BindingUtils;
 
@@ -65,7 +65,7 @@ class GTAAConceptTest {
     @MethodSource("data")
     public void json(AbstractGTAAConcept concept, String xmlType, String jsonType) {
 
-        Jackson2TestUtil.roundTripAndSimilarAndEquals(concept, "{\n" +
+        Jackson3TestUtil.roundTripAndSimilarAndEquals(concept, "{\n" +
             "  \"objectType\" : \"" + jsonType + "\",\n" +
             "  \"id\" : \"http://gtaa/1234\",\n" +
             "  \"name\" : \"concept\",\n" +

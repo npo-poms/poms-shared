@@ -3,7 +3,7 @@ package nl.vpro.domain.api.jackson;
 import java.time.Duration;
 import java.time.Instant;
 import nl.vpro.domain.api.*;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import org.junit.jupiter.api.Test;
 
 class DateRangeFacetsToJsonTest {
@@ -18,7 +18,7 @@ class DateRangeFacetsToJsonTest {
             );
 
 
-        Jackson2TestUtil.roundTripAndSimilar(dateRangeFacets, """
+        Jackson3TestUtil.roundTripAndSimilar(dateRangeFacets, """
             [ "BEFORE_LAST_YEAR", "2 HOURS", {
               "name" : "bloe",
               "begin" : 0,

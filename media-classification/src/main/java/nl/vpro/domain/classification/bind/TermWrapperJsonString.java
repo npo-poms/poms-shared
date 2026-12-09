@@ -1,13 +1,12 @@
 package nl.vpro.domain.classification.bind;
 
-import java.io.IOException;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.ValueSerializer;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
 
 /**
  * Used to let the terms list in the MediaObject json be just an array of strings (see MSE-1267)
@@ -19,18 +18,18 @@ public class TermWrapperJsonString {
     private TermWrapperJsonString() {
     }
 
-    public static class Serializer extends JsonSerializer<AbstractTermWrapper> {
+    public static class Serializer extends ValueSerializer<AbstractTermWrapper> {
         @Override
-        public void serialize(AbstractTermWrapper value, JsonGenerator jgen, SerializerProvider provider) throws IOException {
+        public void serialize(AbstractTermWrapper value, JsonGenerator jgen, SerializationContext provider) {
             jgen.writeString(value.getName());
         }
     }
 
-    public static abstract class Deserializer<T extends AbstractTermWrapper> extends JsonDeserializer<T> {
+    public static abstract class Deserializer<T extends AbstractTermWrapper> extends ValueDeserializer<T> {
         @Override
-        public T deserialize(JsonParser jp, DeserializationContext ctxt) throws IOException {
+        public T deserialize(JsonParser jp, DeserializationContext ctxt) {
             T wrapper = getTermWrapper();
-            wrapper.setName(jp.getText());
+            wrapper.setName(jp.getString());
             return wrapper;
         }
         protected abstract T getTermWrapper();

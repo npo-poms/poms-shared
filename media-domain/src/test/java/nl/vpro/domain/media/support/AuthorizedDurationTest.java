@@ -5,7 +5,7 @@ import java.time.temporal.ChronoUnit;
 
 import org.junit.jupiter.api.Test;
 
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -54,7 +54,7 @@ class AuthorizedDurationTest {
 
     @Test
     void json() {
-        AuthorizedDuration result =  Jackson2TestUtil.roundTripAndSimilarValue(
+        AuthorizedDuration result =  Jackson3TestUtil.roundTripAndSimilarValue(
             AuthorizedDuration.of(185010, ChronoUnit.MILLIS),
             "185010"
         );

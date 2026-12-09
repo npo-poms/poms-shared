@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 
 import nl.vpro.domain.classification.ClassificationService;
 import nl.vpro.domain.media.MediaClassificationService;
-import nl.vpro.jackson2.Jackson2Mapper;
+import nl.vpro.jackson3.Jackson3Mapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -22,10 +22,10 @@ class GenreTest {
     void json() throws IOException {
         ClassificationService classificationService = new MediaClassificationService();
         Genre genre = new Genre(classificationService.getTerm("3.0.1.1.2"));
-        String marshalled = Jackson2Mapper.getInstance().writeValueAsString(genre);
+        String marshalled = Jackson3Mapper.getInstance().mapper().writeValueAsString(genre);
         assertThat(marshalled).isEqualTo("{\"id\":\"3.0.1.1.2\",\"terms\":[\"Jeugd\",\"Film\"],\"displayName\":\"Jeugd - Film\"}");
 
-        Genre unmarshalled = Jackson2Mapper.getInstance().readValue(new StringReader(marshalled), Genre.class);
+        Genre unmarshalled = Jackson3Mapper.getInstance().mapper().readValue(new StringReader(marshalled), Genre.class);
         assertThat(unmarshalled.getTermId()).isEqualTo("3.0.1.1.2");
     }
 

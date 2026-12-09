@@ -7,12 +7,13 @@ import java.util.Collections;
 import java.util.Map;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+
+import tools.jackson.core.JacksonException;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.google.common.annotations.Beta;
 
-import nl.vpro.jackson2.Jackson2Mapper;
+import nl.vpro.jackson3.Jackson3Mapper;
 
 /**
  * @since 7.2.3
@@ -53,15 +54,15 @@ public class PictureImpl implements Picture {
         return wrapped.getPointOfInterest().toString();
     }
 
-    private static final ObjectMapper MAPPER = Jackson2Mapper.getInstance();
+    private static final ObjectMapper MAPPER = Jackson3Mapper.getInstance().mapper();
 
-    static final ObjectMapper MODEL = Jackson2Mapper.getModelInstance();
+    static final ObjectMapper MODEL = Jackson3Mapper.getModelInstance().mapper();
 
     @Override
     public String toString() {
         try {
             return MAPPER.writeValueAsString(this);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return super.toString();
         }
     }

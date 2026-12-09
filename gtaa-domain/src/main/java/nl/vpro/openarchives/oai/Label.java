@@ -35,7 +35,7 @@ public class Label {
         return new Label(value);
     }
 
-    @JsonCreator
+    @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     public Label(String value) {
         this.value = value;
         this.lang = "nl";

@@ -1,6 +1,7 @@
 package nl.vpro.domain.subtitles;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
@@ -20,8 +21,8 @@ import org.checkerframework.checker.nullness.qual.NonNull;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 import com.google.common.collect.Iterators;
 import com.google.common.collect.PeekingIterator;
 
@@ -29,7 +30,7 @@ import nl.vpro.domain.Changeable;
 import nl.vpro.domain.Identifiable;
 import nl.vpro.domain.media.support.MutableOwnable;
 import nl.vpro.domain.media.support.OwnerType;
-import nl.vpro.jackson2.XMLDurationToJsonTimestamp;
+import nl.vpro.jackson3.XMLDurationToJsonTimestamp;
 import nl.vpro.persistence.InstantToTimestampConverter;
 import nl.vpro.xml.bind.*;
 

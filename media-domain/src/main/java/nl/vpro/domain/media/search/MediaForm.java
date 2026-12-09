@@ -21,6 +21,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import nl.vpro.domain.media.*;
@@ -331,7 +332,7 @@ public class MediaForm {
         OwnerType forOwner,
         Collection<String> ids,
         List<Channel> channels
-        ) {
+    ) {
 
         if(pager == null) {
             pager = MediaPager.builder().build();

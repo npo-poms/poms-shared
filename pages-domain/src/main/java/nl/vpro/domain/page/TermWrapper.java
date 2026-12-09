@@ -5,10 +5,11 @@ import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlType;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 import nl.vpro.domain.classification.Term;
+import nl.vpro.domain.classification.bind.AbstractTermWrapper;
 import nl.vpro.domain.classification.bind.TermWrapperJsonString;
 
 /**
@@ -21,7 +22,7 @@ import nl.vpro.domain.classification.bind.TermWrapperJsonString;
 @JsonSerialize(using = TermWrapperJsonString.Serializer.class)
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonDeserialize(using = TermWrapper.Deserializer.class)
-public class TermWrapper extends nl.vpro.domain.classification.bind.AbstractTermWrapper {
+public class TermWrapper extends AbstractTermWrapper {
 
     public TermWrapper() {
 

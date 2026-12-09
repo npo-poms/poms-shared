@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 
 import nl.vpro.logging.simple.SimpleLogger;
 import nl.vpro.logging.simple.StringBuilderSimpleLogger;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
 import static nl.vpro.logging.simple.Slf4jSimpleLogger.slf4j;
@@ -30,7 +30,7 @@ class DeleteResultTest {
             .duration(Duration.ofMillis(123))
             .build();
 
-        Jackson2TestUtil.roundTripAndSimilar(result, """
+        Jackson3TestUtil.roundTripAndSimilar(result, """
             {
                 "count" : 100,
                 "notallowedCount" : 0,

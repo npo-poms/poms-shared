@@ -4,8 +4,8 @@ import jakarta.xml.bind.annotation.XmlEnumValue;
 
 import org.checkerframework.checker.nullness.qual.Nullable;
 
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 import nl.vpro.util.XmlValued;
 import nl.vpro.domain.media.bind.AspectRatioToString;

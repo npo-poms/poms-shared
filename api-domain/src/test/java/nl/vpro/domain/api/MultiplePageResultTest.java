@@ -6,8 +6,8 @@ import org.junit.jupiter.api.Test;
 
 import nl.vpro.domain.page.Page;
 import nl.vpro.domain.page.PageType;
-import nl.vpro.jackson2.Jackson2Mapper;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.jackson3.Jackson3Mapper;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
 class MultiplePageResultTest {
@@ -18,7 +18,7 @@ class MultiplePageResultTest {
             Arrays.asList("http://vpro.nl/bla", "http://vpro.nl/foo"),
             Arrays.asList(new Page(PageType.PLAYER), null), null
         );
-        Jackson2TestUtil.assertThatJson(Jackson2Mapper.getInstance().writeValueAsString(list)).isSimilarTo("{\"total\":2, \"totalQualifier\":\"EQUAL_TO\", \"items\":[{\"id\":\"http://vpro.nl/bla\",\"result\":{\"objectType\":\"page\",\"type\":\"PLAYER\"}},{\"id\":\"http://vpro.nl/foo\",\"error\":\"Not found http://vpro.nl/foo\"}]}");
+        Jackson3TestUtil.assertThatJson(Jackson3Mapper.getInstance().mapper().writeValueAsString(list)).isSimilarTo("{\"total\":2, \"totalQualifier\":\"EQUAL_TO\", \"items\":[{\"id\":\"http://vpro.nl/bla\",\"result\":{\"objectType\":\"page\",\"type\":\"PLAYER\"}},{\"id\":\"http://vpro.nl/foo\",\"error\":\"Not found http://vpro.nl/foo\"}]}");
 
     }
     @Test

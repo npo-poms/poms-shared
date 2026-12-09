@@ -2,6 +2,7 @@ package nl.vpro.domain.constraint;
 
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 
 /**
@@ -14,6 +15,7 @@ public class OrPredicateTestResult extends BooleanPredicateTestResult {
     OrPredicateTestResult() {
 
     }
+
     OrPredicateTestResult(DisplayablePredicate<?> predicate, Object value, boolean applies, List<PredicateTestResult> predicateTestResultList) {
         super(predicate, value, applies, predicate.getDefaultBundleKey(), predicateTestResultList);
     }

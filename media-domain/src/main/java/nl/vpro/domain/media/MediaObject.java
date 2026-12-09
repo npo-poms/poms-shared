@@ -9,6 +9,7 @@ import lombok.*;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.Serial;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -35,11 +36,13 @@ import org.meeuw.collections.SortedSetSameElementWrapper;
 import org.meeuw.functional.TriFunction;
 import org.meeuw.i18n.countries.Country;
 import org.meeuw.i18n.countries.codes.CountryCode;
+import org.meeuw.i18n.regions.Region;
 import org.meeuw.i18n.regions.RegionService;
+import org.slf4j.event.Level;
 
 import com.fasterxml.jackson.annotation.*;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 import com.google.common.annotations.Beta;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Collections2;
@@ -57,7 +60,7 @@ import nl.vpro.domain.validation.NoDuplicateOwner;
 import nl.vpro.i18n.Locales;
 import nl.vpro.i18n.validation.MustDisplay;
 import nl.vpro.jackson.Views;
-import nl.vpro.jackson2.StringInstantToJsonTimestamp;
+import nl.vpro.jackson3.StringInstantToJsonTimestamp;
 import nl.vpro.util.DateUtils;
 import nl.vpro.validation.*;
 import nl.vpro.xml.bind.FalseToNullAdapter;
@@ -377,7 +380,6 @@ MediaObject extends PublishableObject<MediaObject>
     @Schema(implementation = String.class, type = "string")
     protected List<
         // valid are countries (further validated by @ValidCountry), and a list of codes.
-        org.meeuw.i18n.regions.
         @PomsValidCountry Region> countries;
 
 
@@ -1279,14 +1281,14 @@ MediaObject extends PublishableObject<MediaObject>
     @JsonSerialize(using = CountryCodeList.Serializer.class)
     @JsonDeserialize(using = CountryCodeList.Deserializer.class)
     @XmlJavaTypeAdapter(value = CountryCodeAdapter.class)
-    public List<org.meeuw.i18n.regions. @PomsValidCountry Region> getCountries() {
+    public List< @PomsValidCountry Region> getCountries() {
         if (countries == null) {
             countries = new ArrayList<>();
         }
         return countries;
     }
 
-    public void setCountries(List<? extends org.meeuw.i18n.regions.Region> countries) {
+    public void setCountries(List<? extends Region> countries) {
         this.countries = updateList(this.countries, countries);
     }
 
@@ -1300,7 +1302,7 @@ MediaObject extends PublishableObject<MediaObject>
         return addCountry(Country.of(country));
     }
 
-    public MediaObject addCountry(org.meeuw.i18n.regions.@NonNull Region country) {
+    public MediaObject addCountry(@NonNull Region country) {
         if (countries == null) {
             countries = new ArrayList<>();
         }
@@ -1388,7 +1390,7 @@ MediaObject extends PublishableObject<MediaObject>
      */
     @JsonIgnore
     @XmlTransient
-    public void setDuration(java.time.@Nullable Duration duration) throws ModificationException {
+    public void setDuration(@Nullable Duration duration) throws ModificationException {
         if (this.duration != null && ObjectUtils.notEqual(this.duration.get(), duration) && hasAuthorizedDuration()) {
             throw new ModificationException("Updating an existing and authorized duration is not allowed");
         }
@@ -2229,14 +2231,14 @@ MediaObject extends PublishableObject<MediaObject>
             if (! location.isDeleted()) {
                 log.debug("No prediction for {}", location);
                 findOrCreatePrediction(platform, true, (c) ->
-                    MediaObjects.correctPrediction(c, this, org.slf4j.event.Level.DEBUG, instant(), (ps, p) -> {
+                    MediaObjects.correctPrediction(c, this, Level.DEBUG, instant(), (ps, p) -> {
                 }));
             }
         } else {
             if (!location.isDeleted()) {
                 prediction.setPlannedAvailability(true);
             }
-            MediaObjects.correctPrediction(prediction, this, org.slf4j.event.Level.DEBUG, instant(), (ps, p) -> {});
+            MediaObjects.correctPrediction(prediction, this, Level.DEBUG, instant(), (ps, p) -> {});
         }
     }
 
@@ -2245,7 +2247,7 @@ MediaObject extends PublishableObject<MediaObject>
         AtomicBoolean change = new AtomicBoolean(false);
 
         if (prediction != null) {
-            MediaObjects.correctPrediction(prediction, this, org.slf4j.event.Level.DEBUG, instant(), (ps, p) -> change.set(true));
+            MediaObjects.correctPrediction(prediction, this, Level.DEBUG, instant(), (ps, p) -> change.set(true));
         }
         return change.get();
     }

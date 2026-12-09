@@ -16,7 +16,7 @@ import org.junit.jupiter.api.*;
 import nl.vpro.domain.Changeables;
 
 import static java.time.temporal.ChronoUnit.SECONDS;
-import static nl.vpro.test.util.jackson2.Jackson2TestUtil.assertThatJson;
+import static nl.vpro.test.util.jackson3.Jackson3TestUtil.assertThatJson;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class ScheduleTest {

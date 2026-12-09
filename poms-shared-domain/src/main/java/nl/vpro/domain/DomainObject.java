@@ -16,10 +16,11 @@ import jakarta.xml.bind.annotation.XmlTransient;
 
 import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonFilter;
 
 import nl.vpro.domain.bind.PublicationFilter;
-import nl.vpro.jackson2.Jackson2Mapper;
+import nl.vpro.jackson3.Jackson3Mapper;
 
 
 /**
@@ -38,7 +39,7 @@ public abstract class DomainObject implements Identifiable<Long>, Serializable {
     private static final long serialVersionUID = 6335921198095424865L;
 
     static {
-        Jackson2Mapper.addFilter("publicationFilter", new PublicationFilter());
+        Jackson3Mapper.addFilter("publicationFilter", new PublicationFilter());
     }
 
     @Id

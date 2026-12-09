@@ -23,16 +23,18 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
+import org.hibernate.annotations.Cascade;
+import org.hibernate.annotations.CascadeType;
 
 import com.fasterxml.jackson.annotation.*;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 import com.google.common.collect.Range;
 
 import nl.vpro.domain.*;
 import nl.vpro.domain.media.support.*;
-import nl.vpro.jackson2.DurationToJsonTimestamp;
-import nl.vpro.jackson2.XMLDurationToJsonTimestamp;
+import nl.vpro.jackson3.DurationToJsonTimestamp;
+import nl.vpro.jackson3.XMLDurationToJsonTimestamp;
 import nl.vpro.util.HttpConnectionUtils;
 import nl.vpro.util.Ranges;
 import nl.vpro.xml.bind.DurationXmlAdapter;
@@ -121,8 +123,8 @@ public class Location extends PublishableObject<Location>
 
     @XmlElement
     @OneToOne(orphanRemoval = true)
-    @org.hibernate.annotations.Cascade({
-        org.hibernate.annotations.CascadeType.ALL
+    @Cascade({
+        CascadeType.ALL
     })
     protected AVAttributes avAttributes;
 

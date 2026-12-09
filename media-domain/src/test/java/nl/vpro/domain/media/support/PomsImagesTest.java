@@ -3,11 +3,9 @@ package nl.vpro.domain.media.support;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-
 import nl.vpro.domain.image.ImageMetadata;
-import nl.vpro.jackson2.Jackson2Mapper;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.jackson3.Jackson3Mapper;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 
 import static nl.vpro.domain.media.support.ImageUrlServiceHolder.IMAGE_SERVER_BASE_URL_PROPERTY;
 
@@ -20,8 +18,8 @@ class PomsImagesTest {
     }
 
     @Test
-    void json() throws JsonProcessingException {
-        Image support = Jackson2Mapper.getLenientInstance().readValue("""
+    void json() {
+        Image support = Jackson3Mapper.getLenientInstance().mapper().readValue("""
             {
                   "title": "2Doc:",
                   "description": "Filmmaakster Michal Weits duikt in het verleden van haar overgrootvader Joseph Weitz die, met geld van de Blue Box-campagne van het Joods Nationaal Fonds, Palestijns land aankocht en onteigende.",
@@ -43,7 +41,7 @@ class PomsImagesTest {
                 }""", Image.class);
 
         ImageMetadata imageMetadata = ImageMetadata.of(support);
-        Jackson2TestUtil.assertThatJson(Jackson2Mapper.getModelInstance(), imageMetadata)
+        Jackson3TestUtil.assertThatJson(Jackson3Mapper.getModelInstance().mapper(), imageMetadata)
             .withoutUnmarshalling()
             .isSimilarTo("""
                 {

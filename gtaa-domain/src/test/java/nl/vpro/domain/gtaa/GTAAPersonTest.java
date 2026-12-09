@@ -10,9 +10,9 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
-import nl.vpro.jackson2.Jackson2Mapper;
+import nl.vpro.jackson3.Jackson3Mapper;
 import nl.vpro.openarchives.oai.Label;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 import nl.vpro.util.BindingUtils;
 import nl.vpro.w3.rdf.Description;
@@ -31,7 +31,7 @@ class GTAAPersonTest {
             .gtaaUri("http://data.beeldengeluid.nl/gtaa/167222")
             .build();
 
-        Jackson2TestUtil.roundTripAndSimilarAndEquals(person,
+        Jackson3TestUtil.roundTripAndSimilarAndEquals(person,
             """
                 {"objectType" : "person",
                   "id" : "http://data.beeldengeluid.nl/gtaa/167222",
@@ -47,9 +47,8 @@ class GTAAPersonTest {
     void json2() throws IOException {
         String example = """
             { "objectType" : "person", "familyName":"Puk","givenName":"Pietje","notes":[null,"vanuit POMS voor: POW_00700386"]}
-            Name
             """;
-        GTAAPerson person = Jackson2Mapper.getLenientInstance().readValue(new StringReader(example), GTAAPerson.class);
+        GTAAPerson person = Jackson3Mapper.getLenientInstance().mapper().readValue(new StringReader(example), GTAAPerson.class);
         assertThat(person.getFamilyName()).isEqualTo("Puk");
         assertThat(person.getGivenName()).isEqualTo("Pietje");
     }
@@ -58,7 +57,7 @@ class GTAAPersonTest {
     void jsonAsThesaurusObjectReturnsPerson() throws Exception {
 
 
-        GTAAConcept object = Jackson2Mapper.getInstance().readValue(new StringReader("""
+        GTAAConcept object = Jackson3Mapper.getInstance().mapper().readValue(new StringReader("""
             {
               "objectType" : "person",
               "familyName" : "puk",

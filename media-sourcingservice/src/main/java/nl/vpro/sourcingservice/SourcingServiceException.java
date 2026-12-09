@@ -5,7 +5,7 @@ import lombok.ToString;
 
 import java.io.Serial;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 
 @ToString

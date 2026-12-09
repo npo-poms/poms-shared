@@ -4,12 +4,18 @@
  */
 package nl.vpro.domain.api.jackson;
 
-import com.fasterxml.jackson.core.*;
-import com.fasterxml.jackson.databind.*;
-import com.fasterxml.jackson.databind.node.ArrayNode;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
 import java.io.IOException;
 import java.time.Instant;
 import nl.vpro.domain.api.*;
+
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.ValueSerializer;
 
 /**
  * @author Roelof Jan Koekoek
@@ -20,32 +26,32 @@ public class DateRangeFacetsToJson {
 
     private DateRangeFacetsToJson() {}
 
-    public static class Serializer extends JsonSerializer<DateRangeFacets<?>> {
+    public static class Serializer extends ValueSerializer<DateRangeFacets<?>> {
 
         @Override
-        public void serialize(DateRangeFacets<?> value, JsonGenerator jgen, SerializerProvider provider) throws IOException {
+        public void serialize(DateRangeFacets<?> value, JsonGenerator jgen, SerializationContext provider) {
             jgen.writeStartArray();
             for(RangeFacet<Instant> item : value.getRanges()) {
-                jgen.writeObject(item);
+                jgen.writePOJO(item);
             }
             jgen.writeEndArray();
         }
     }
 
-    public static class Deserializer extends JsonDeserializer<DateRangeFacets<?>> {
+    public static class Deserializer extends ValueDeserializer<DateRangeFacets<?>> {
 
         @Override
-        public DateRangeFacets<?> deserialize(JsonParser jp, DeserializationContext ctxt) throws IOException {
+        public DateRangeFacets<?> deserialize(JsonParser jp, DeserializationContext ctxt) {
             
             DateRangeFacets<?> result = new DateRangeFacets<>();
 
             JsonNode treeNode = jp.readValueAsTree();
             if(treeNode instanceof ArrayNode arrayNode) {
                 for(JsonNode jsonNode : arrayNode) {
-                    result.addRanges(parse(jp.getCodec(), jsonNode));
+                    result.addRanges(parse(ctxt, jsonNode));
                 }
             } else {
-                result.addRanges(parse(jp.getCodec(), treeNode));
+                result.addRanges(parse(ctxt, treeNode));
             }
             return result;
         }
@@ -59,17 +65,15 @@ public class DateRangeFacetsToJson {
         }
     }
     
-    private static RangeFacet<Instant> parseNode(ObjectCodec codec, JsonNode node) throws IOException {
-        try (JsonParser parser = node.traverse(codec)) {
-            return parser.readValueAs(DateRangeFacetItem.class);   
-        }
+    private static RangeFacet<Instant> parseNode(DeserializationContext ctxt, JsonNode node) {
+        return ctxt.readTreeAsValue(node, DateRangeFacetItem.class);
     }
     
-    private static  RangeFacet<Instant> parse(ObjectCodec codec, JsonNode jsonNode) throws IOException {
-        if(jsonNode.isTextual()) {
-            return parseAsText(jsonNode.textValue());
+    private static  RangeFacet<Instant> parse(DeserializationContext ctxt, JsonNode jsonNode) {
+        if(jsonNode.isString()) {
+            return parseAsText(jsonNode.stringValue());
         } else {
-            return parseNode(codec, jsonNode);
+            return parseNode(ctxt, jsonNode);
         }
     }
     

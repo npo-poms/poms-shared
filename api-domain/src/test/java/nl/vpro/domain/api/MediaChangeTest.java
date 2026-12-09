@@ -6,12 +6,12 @@ import java.util.Arrays;
 
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.core.JsonGenerator;
+import tools.jackson.core.JsonGenerator;
 
 import nl.vpro.domain.media.MediaTestDataBuilder;
 import nl.vpro.domain.media.Schedule;
-import nl.vpro.jackson2.Jackson2Mapper;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.jackson3.Jackson3Mapper;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -21,10 +21,10 @@ class MediaChangeTest {
     @Test
     void tailJson() throws IOException {
         MediaChange tail = MediaChange.tail(100);
-        assertThat(Jackson2Mapper.getInstance().writeValueAsString(tail)).isEqualTo("{\"revision\":100,\"tail\":true}");
+        assertThat(Jackson3Mapper.getInstance().mapper().writeValueAsString(tail)).isEqualTo("{\"revision\":100,\"tail\":true}");
 
-        JsonGenerator jg = Jackson2Mapper.getInstance().getFactory().createGenerator(System.out);
-        jg.writeObject(tail);
+        JsonGenerator jg = Jackson3Mapper.getInstance().mapper().createGenerator(System.out);
+        jg.writePOJO(tail);
     }
 
     @Test
@@ -36,7 +36,7 @@ class MediaChangeTest {
             .reasonsStrings(Arrays.asList("foo bar"))
             .build();
 
-        Jackson2TestUtil.assertThatJson(change).isSimilarTo("""
+        Jackson3TestUtil.assertThatJson(change).isSimilarTo("""
             {
               "sequence" : 1469014680000,
               "publishDate" : 1469014680000,
@@ -95,7 +95,7 @@ class MediaChangeTest {
             .deleted(true)
             .build();
 
-        Jackson2TestUtil.assertThatJson(change).isSimilarTo("""
+        Jackson3TestUtil.assertThatJson(change).isSimilarTo("""
             {
               "sequence" : 1469014680000,
               "publishDate" : 1469014680000,
@@ -117,7 +117,7 @@ class MediaChangeTest {
     void jsonDeleteTree() throws IOException {
         Instant publishDate = Instant.ofEpochMilli(1533041167873L);
         String json="{\"publishDate\":1533041167873,\"mid\":\"POW_00107979\",\"deleted\":true}";
-        MediaChange change = Jackson2Mapper.getPrettyInstance().readValue(json, MediaChange.class);
+        MediaChange change = Jackson3Mapper.getPrettyInstance().mapper().readValue(json, MediaChange.class);
         assertThat(change.getPublishDate()).isEqualTo(publishDate);
         assertThat(change.isDeleted()).isTrue();
         assertThat(change.getMid()).isEqualTo("POW_00107979");
@@ -135,7 +135,7 @@ class MediaChangeTest {
 
         change.setPublishDate(change.getPublishDate().plus(Duration.ofMillis(10)));
 
-        Jackson2TestUtil.assertThatJson(change).isSimilarTo("""
+        Jackson3TestUtil.assertThatJson(change).isSimilarTo("""
             {
               "sequence" : 1469014680000,
               "publishDate" : 1469014680010,

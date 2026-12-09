@@ -20,12 +20,12 @@ import org.checkerframework.checker.nullness.qual.NonNull;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 import nl.vpro.domain.image.ImageType;
 import nl.vpro.domain.page.Image;
 import nl.vpro.domain.support.License;
-import nl.vpro.jackson2.Jackson2Mapper;
+import nl.vpro.jackson3.Jackson3Mapper;
 import nl.vpro.validation.*;
 
 
@@ -45,7 +45,7 @@ import nl.vpro.validation.*;
 @Data
 public class ImageUpdate implements Serializable {
 
-    private static final Jackson2Mapper LENIENT = Jackson2Mapper.getLenientInstance();
+    private static final Jackson3Mapper LENIENT = Jackson3Mapper.getLenientInstance();
 
     @Serial
     private static final long serialVersionUID = -8902321923389277697L;
@@ -177,11 +177,11 @@ public class ImageUpdate implements Serializable {
             return;
         }
         if (image.has("imageLocation")) {
-            this.imageLocation = LENIENT.convertValue(image.get("imageLocation"), ImageLocation.class);
+            this.imageLocation = LENIENT.mapper().convertValue(image.get("imageLocation"), ImageLocation.class);
             return;
         }
         if (image.isObject()) {
-            this.imageLocation = LENIENT.convertValue(image, ImageLocation.class);
+            this.imageLocation = LENIENT.mapper().convertValue(image, ImageLocation.class);
             return;
         }
         throw new IllegalArgumentException("Expected imageLocation object");

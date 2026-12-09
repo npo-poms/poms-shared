@@ -1,9 +1,10 @@
 package nl.vpro.domain.media.bind;
 
-import java.io.IOException;
+import tools.jackson.databind.ValueDeserializer;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.*;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
 
 import nl.vpro.domain.media.*;
 
@@ -21,15 +22,15 @@ import nl.vpro.domain.media.*;
  * @author Michiel Meeuwissen
  * @since 5.12
  */
-public class CreditsDeserializer extends JsonDeserializer<Credits> {
+public class CreditsDeserializer extends ValueDeserializer<Credits> {
     @Override
-    public Credits deserialize(JsonParser jp, DeserializationContext ctxt) throws IOException {
+    public Credits deserialize(JsonParser jp, DeserializationContext ctxt) {
         JsonNode node = jp.readValueAsTree();
-        String objectType = node.has("objectType") ? node.get("objectType").textValue() : null;
+        String objectType = node.has("objectType") ? node.get("objectType").stringValue() : null;
         if ((objectType != null && objectType.equals("person")) || (objectType == null && (node.has("givenName") || node.has("familyName")))) {
-            return jp.getCodec().treeToValue(node, Person.class);
+            return ctxt.readTreeAsValue(node, Person.class);
         } else {
-            return jp.getCodec().treeToValue(node, Name.class);
+            return ctxt.readTreeAsValue(node, Name.class);
 
         }
 

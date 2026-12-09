@@ -8,11 +8,12 @@ import java.io.Serializable;
 import java.time.Duration;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
-import nl.vpro.jackson2.Jackson2Mapper;
+import tools.jackson.core.JacksonException;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import tools.jackson.databind.ObjectMapper;
+
+import nl.vpro.jackson3.Jackson3Mapper;
 
 /**
  * One entry in {@link LetterBoxRegistration}
@@ -69,13 +70,13 @@ public class LetterBoxRegistration implements Serializable {
     }
 
 
-    private static final ObjectMapper MAPPER = Jackson2Mapper.getInstance();
+    private static final ObjectMapper MAPPER = Jackson3Mapper.getInstance().mapper();
 
     @Override
     public String toString() {
         try {
             return MAPPER.writeValueAsString(this);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.error(e.getMessage(), e);
             return e.getMessage();
         }

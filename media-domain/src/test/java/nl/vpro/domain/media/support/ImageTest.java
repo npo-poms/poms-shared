@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 
 import nl.vpro.domain.media.Schedule;
 import nl.vpro.domain.support.License;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -45,7 +45,7 @@ class ImageTest {
         image.setLicense(License.CC_BY);
 
 
-        Image result = Jackson2TestUtil.roundTripAndSimilarAndEquals(image, """
+        Image result = Jackson3TestUtil.roundTripAndSimilarAndEquals(image, """
             {
               "imageUri" : "urn:vpro:image:123",
               "offset" : 100,

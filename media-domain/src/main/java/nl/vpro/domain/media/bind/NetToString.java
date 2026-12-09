@@ -1,10 +1,9 @@
 package nl.vpro.domain.media.bind;
 
-import java.io.IOException;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueSerializer;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
+import tools.jackson.core.JsonGenerator;
 
 import nl.vpro.domain.media.Net;
 
@@ -14,10 +13,10 @@ import nl.vpro.domain.media.Net;
  * @author roekoe
  * @since 2.1
  */
-public class NetToString extends JsonSerializer<Net> {
+public class NetToString extends ValueSerializer<Net> {
 
     @Override
-    public void serialize(Net value, JsonGenerator jgen, SerializerProvider provider) throws IOException {
+    public void serialize(Net value, JsonGenerator jgen, SerializationContext provider) {
         jgen.writeString(value.getId());
     }
 }

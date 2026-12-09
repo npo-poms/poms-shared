@@ -7,7 +7,8 @@ package nl.vpro.domain.api.profile;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.io.*;
+import java.io.Serializable;
+import java.io.StringWriter;
 import java.time.Instant;
 
 import jakarta.ws.rs.core.Response;
@@ -16,12 +17,13 @@ import jakarta.xml.bind.annotation.*;
 import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueSerializer;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.annotation.JsonSerialize;
 
+import nl.vpro.domain.api.Error;
 import nl.vpro.domain.media.MediaObject;
 import nl.vpro.domain.page.Page;
 import nl.vpro.xml.bind.InstantXmlAdapter;
@@ -123,12 +125,12 @@ public class Profile implements Comparable<Profile>, Serializable {
         return result;
     }
 
-    public static class Serializer extends JsonSerializer<Profile> {
+    public static class Serializer extends ValueSerializer<Profile> {
 
         @Override
-        public void serialize(final Profile profile, JsonGenerator jsonGenerator, SerializerProvider serializerProvider) throws IOException {
+        public void serialize(final Profile profile, JsonGenerator jsonGenerator, SerializationContext serializerProvider) {
             //
-            jsonGenerator.writeObject(new nl.vpro.domain.api.Error(Response.Status.NOT_IMPLEMENTED.getStatusCode(), "Writing to json unsupported. Please use Accept: application/xml (unsupported by by swagger)") {
+            jsonGenerator.writePOJO(new Error(Response.Status.NOT_IMPLEMENTED.getStatusCode(), "Writing to json unsupported. Please use Accept: application/xml (unsupported by by swagger)") {
                 @XmlElement
                 String getXml() {
                     StringWriter xml = new StringWriter();

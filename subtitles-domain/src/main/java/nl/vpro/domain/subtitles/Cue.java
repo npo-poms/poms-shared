@@ -8,12 +8,13 @@ import java.time.Duration;
 import jakarta.xml.bind.annotation.*;
 import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 import com.google.common.collect.Range;
 
-import nl.vpro.jackson2.XMLDurationToJsonTimestamp;
+import nl.vpro.jackson3.XMLDurationToJsonTimestamp;
 import nl.vpro.xml.bind.DurationXmlAdapter;
 
 /**
@@ -87,7 +88,7 @@ public class Cue implements Serializable {
         String content,
         SubtitlesFormat contentFormat,
         CueSettings settings
-        ) {
+    ) {
         this.parent = parent;
         this.sequence = sequence;
         this.identifier = identifier == null && sequence != null ? "" + sequence : identifier;

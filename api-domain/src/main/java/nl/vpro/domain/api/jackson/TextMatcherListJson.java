@@ -1,13 +1,12 @@
 package nl.vpro.domain.api.jackson;
 
-import java.io.IOException;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.ValueSerializer;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
 
 import nl.vpro.domain.api.StandardMatchType;
 import nl.vpro.domain.api.TextMatcher;
@@ -26,15 +25,15 @@ public class TextMatcherListJson extends AbstractTextMatcherListJson<TextMatcher
     }
 
 
-    public static class Serializer extends JsonSerializer<TextMatcherList> {
+    public static class Serializer extends ValueSerializer<TextMatcherList> {
         @Override
-        public void serialize(TextMatcherList value, JsonGenerator gen, SerializerProvider serializers) throws IOException {
+        public void serialize(TextMatcherList value, JsonGenerator gen, SerializationContext serializers) {
             LIST_SERIALIZER.serialize(value, gen);
         }
     }
-    public static class Deserializer extends JsonDeserializer<TextMatcherList> {
+    public static class Deserializer extends ValueDeserializer<TextMatcherList> {
         @Override
-        public TextMatcherList deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
+        public TextMatcherList deserialize(JsonParser p, DeserializationContext ctxt) {
             return LIST_SERIALIZER.deserialize(p);
         }
     }

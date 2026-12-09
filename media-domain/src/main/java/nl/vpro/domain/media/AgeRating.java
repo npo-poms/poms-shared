@@ -8,8 +8,8 @@ import java.util.Optional;
 
 import jakarta.xml.bind.annotation.XmlEnumValue;
 
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 import com.google.common.annotations.Beta;
 
 import nl.vpro.util.XmlValued;

@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 
 import org.junit.jupiter.api.Test;
 
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -56,7 +56,7 @@ class SegmentTest {
             .creationDate(LocalDateTime.of(2017, 5, 9, 14, 0))
 
             .build();
-        Jackson2TestUtil.roundTripAndSimilar(segment, """
+        Jackson3TestUtil.roundTripAndSimilar(segment, """
             {
               "objectType" : "segment",
               "type" : "SEGMENT",
@@ -118,7 +118,7 @@ class SegmentTest {
         ).isEqualTo(program.getCreationInstant());
 
         assertThat(
-            Jackson2TestUtil.roundTripAndSimilar(segment, """
+            Jackson3TestUtil.roundTripAndSimilar(segment, """
                 {
                   "objectType" : "segment",
                   "mid" : "segmentMid",

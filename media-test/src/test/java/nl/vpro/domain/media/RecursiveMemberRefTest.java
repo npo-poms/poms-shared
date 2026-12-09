@@ -7,7 +7,7 @@ import java.util.SortedSet;
 import org.junit.jupiter.api.Test;
 
 import nl.vpro.domain.media.support.OwnerType;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -184,7 +184,7 @@ class RecursiveMemberRefTest {
     @Test
     void marshalm4json() {
 
-        Program program = Jackson2TestUtil.roundTripAndSimilar(m4,
+        Program program = Jackson3TestUtil.roundTripAndSimilar(m4,
             """
                 {
                   "objectType" : "program",

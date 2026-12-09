@@ -4,7 +4,7 @@ import java.util.Locale;
 
 import org.junit.jupiter.api.Test;
 
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 
 /**
  * @author Michiel Meeuwissen
@@ -20,7 +20,7 @@ class StandaloneCueTest {
             .sequence(0).build(),
             Locale.US, SubtitlesType.TRANSLATION);
 
-        Jackson2TestUtil.roundTripAndSimilar(cue, """
+        Jackson3TestUtil.roundTripAndSimilar(cue, """
             {
               "parent" : "MID_123",
               "sequence" : 0,

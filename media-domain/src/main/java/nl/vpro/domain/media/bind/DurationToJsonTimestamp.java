@@ -1,13 +1,12 @@
 package nl.vpro.domain.media.bind;
 
-import java.io.IOException;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.ValueSerializer;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
 
 import nl.vpro.domain.media.support.AuthorizedDuration;
 
@@ -18,10 +17,10 @@ import nl.vpro.domain.media.support.AuthorizedDuration;
  */
 public class DurationToJsonTimestamp {
 
-    public static class Serializer extends JsonSerializer<AuthorizedDuration> {
+    public static class Serializer extends ValueSerializer<AuthorizedDuration> {
 
         @Override
-        public void serialize(AuthorizedDuration value, JsonGenerator jgen, SerializerProvider provider) throws IOException {
+        public void serialize(AuthorizedDuration value, JsonGenerator jgen, SerializationContext provider) {
             if (value == null || value.get() == null) {
                 jgen.writeNull();
             } else {
@@ -34,9 +33,9 @@ public class DurationToJsonTimestamp {
      * @since 2.0
      */
 
-    public static class Deserializer extends JsonDeserializer<AuthorizedDuration> {
+    public static class Deserializer extends ValueDeserializer<AuthorizedDuration> {
         @Override
-        public AuthorizedDuration deserialize(JsonParser jp, DeserializationContext ctxt) throws IOException {
+        public AuthorizedDuration deserialize(JsonParser jp, DeserializationContext ctxt) {
             return AuthorizedDuration.ofMillis(jp.getLongValue());
         }
     }

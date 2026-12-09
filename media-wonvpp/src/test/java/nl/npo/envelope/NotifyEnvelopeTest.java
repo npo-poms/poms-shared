@@ -9,8 +9,9 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import nl.npo.wonvpp.domain.CatalogEntry;
+
+import nl.vpro.jackson3.Jackson3Mapper;
 import nl.npo.wonvpp.domain.Utils;
-import nl.vpro.jackson2.Jackson2Mapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -32,7 +33,7 @@ final class NotifyEnvelopeTest {
 
      @Test
      void test() throws IOException {
-         NotifyEnvelope envelope = Jackson2Mapper.getInstance().readerFor(NotifyEnvelope.class).readValue(example);
+         NotifyEnvelope envelope = Jackson3Mapper.getInstance().readerFor(NotifyEnvelope.class).readValue(example);
          assertThat(envelope.version()).isEqualTo("1.0");
          assertThat(envelope.timestamp()).isEqualTo(Instant.parse("2026-04-14T05:44:08.000Z"));
          assertThat(envelope.metadata()).containsEntry("fileName", "epg/catalog/20260414074323-CatalogEPG-AT_300022362-npo-svod.json");
@@ -65,7 +66,7 @@ final class NotifyEnvelopeTest {
 
     @Test
     void test2() throws IOException {
-        NotifyEnvelope envelope = Jackson2Mapper.getInstance().readerFor(NotifyEnvelope.class).readValue(anotherExaample);
+        NotifyEnvelope envelope = Jackson3Mapper.getInstance().readerFor(NotifyEnvelope.class).readValue(anotherExaample);
         assertThat(envelope.version()).isEqualTo("1.0");
 
         assertThat(envelope.type()).isEqualTo("notify");

@@ -18,7 +18,7 @@ import nl.vpro.domain.Xmlns;
 import nl.vpro.domain.media.*;
 import nl.vpro.domain.media.support.*;
 import nl.vpro.domain.user.Editor;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 
 import static nl.vpro.test.util.jaxb.JAXBTestUtil.assertThatXml;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -137,7 +137,7 @@ class MediaListTest {
             """;
 
 
-        MediaList<MediaListItem> rounded = Jackson2TestUtil.roundTripAndSimilar(list, expected);
+        MediaList<MediaListItem> rounded = Jackson3TestUtil.roundTripAndSimilar(list, expected);
 
     }
 

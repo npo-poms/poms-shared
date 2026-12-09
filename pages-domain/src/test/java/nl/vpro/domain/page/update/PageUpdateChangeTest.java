@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 import org.junit.jupiter.api.Test;
 
 import nl.vpro.domain.media.Schedule;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
 /**
@@ -43,7 +43,7 @@ class PageUpdateChangeTest {
                 .object(PageUpdateBuilder.article("http://www.vpro.nl/pagina/1").build())
                 .build();
 
-        Jackson2TestUtil.assertThatJson(change).isSimilarTo("""
+        Jackson3TestUtil.assertThatJson(change).isSimilarTo("""
             {
               "publishDate" : 1485772860000,
               "id" : "http://www.vpro.nl/pagina/1",

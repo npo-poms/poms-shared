@@ -3,18 +3,22 @@ package nl.vpro.domain.media;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.io.IOException;
 import java.io.Serial;
 import java.util.Objects;
 
 import jakarta.persistence.*;
 import jakarta.xml.bind.annotation.*;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.*;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.core.JsonGenerator;
+
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.ValueSerializer;
+
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 import nl.vpro.domain.DomainObject;
 import nl.vpro.domain.media.support.SimpleValueMediaObjectOwnableListItem;
@@ -84,17 +88,17 @@ public class Intention extends DomainObject implements SimpleValueMediaObjectOwn
         return value.compareTo(o.value);
     }
 
-    public static class Serializer extends JsonSerializer<Intention> {
+    public static class Serializer extends ValueSerializer<Intention> {
         @Override
-        public void serialize(Intention value, JsonGenerator gen, SerializerProvider serializers) throws IOException {
+        public void serialize(Intention value, JsonGenerator gen, SerializationContext serializers) {
             gen.writeString(value.getValue().name());
         }
     }
 
 
-    public static class Deserializer extends JsonDeserializer<Intention> {
+    public static class Deserializer extends ValueDeserializer<Intention> {
         @Override
-        public Intention deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
+        public Intention deserialize(JsonParser p, DeserializationContext ctxt) {
             return new Intention(IntentionType.valueOf(p.getValueAsString()));
         }
     }

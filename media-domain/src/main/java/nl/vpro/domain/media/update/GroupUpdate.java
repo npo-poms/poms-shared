@@ -8,6 +8,7 @@ import lombok.Setter;
 
 import jakarta.xml.bind.annotation.*;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 
 import nl.vpro.domain.media.*;

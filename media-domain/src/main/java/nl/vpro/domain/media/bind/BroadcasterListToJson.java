@@ -1,9 +1,8 @@
 package nl.vpro.domain.media.bind;
 
-import java.io.IOException;
+import tools.jackson.databind.SerializationContext;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.SerializerProvider;
+import tools.jackson.core.JsonGenerator;
 
 import nl.vpro.domain.bind.AbstractJsonIterable;
 import nl.vpro.domain.user.Broadcaster;
@@ -16,7 +15,7 @@ public class BroadcasterListToJson extends AbstractJsonIterable.Serializer<Broad
 
 
     @Override
-    protected void serializeValue(Broadcaster value, JsonGenerator jgen, SerializerProvider serializerProvider) throws IOException {
+    protected void serializeValue(Broadcaster value, JsonGenerator jgen, SerializationContext serializerProvider) {
         jgen.writeString(value.getDisplayName());
     }
 }

@@ -2,7 +2,7 @@ package nl.vpro.domain.media.update;
 
 import org.junit.jupiter.api.Test;
 
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 
 class TitleUpdateTest {
 
@@ -10,7 +10,7 @@ class TitleUpdateTest {
     void json() {
         TitleUpdate up = TitleUpdate.main("hoi");
         up.isEmpty();
-        Jackson2TestUtil.roundTripAndSimilar(
+        Jackson3TestUtil.roundTripAndSimilar(
             TitleUpdate.main("hoi"),
             """
                 {

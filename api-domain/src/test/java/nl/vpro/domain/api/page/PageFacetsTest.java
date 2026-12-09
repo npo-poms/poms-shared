@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 
 import nl.vpro.domain.api.DateRangeFacetItem;
 import nl.vpro.domain.api.DateRangePreset;
-import nl.vpro.jackson2.Jackson2Mapper;
+import nl.vpro.jackson3.Jackson3Mapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -22,19 +22,19 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class PageFacetsTest {
 
-    Jackson2Mapper INSTANCE = Jackson2Mapper.getInstance();
+    Jackson3Mapper INSTANCE = Jackson3Mapper.getInstance();
 
     @Test
     void dateRangeWithPresetWhenNoArray() throws Exception {
         Reader reader = new StringReader("{\"sortDates\" : \"LAST_YEAR\"}");
-        PageFacets facets = INSTANCE.readValue(reader, PageFacets.class);
+        PageFacets facets = INSTANCE.mapper().readValue(reader, PageFacets.class);
         assertThat(facets.getSortDates().getRanges()).containsOnly(DateRangePreset.LAST_YEAR);
     }
 
     @Test
     void dateRangeCustomWhenNoArray() throws Exception {
         Reader reader = new StringReader("{\"sortDates\" : {\"name\":\"My range\",\"begin\":100,\"end\":200}}");
-        PageFacets facets = INSTANCE.readValue(reader, PageFacets.class);
+        PageFacets facets = INSTANCE.mapper().readValue(reader, PageFacets.class);
         assertThat(facets.getSortDates().getRanges()).containsOnly(new DateRangeFacetItem("My range", Instant.ofEpochMilli(100), Instant.ofEpochMilli(200)));
     }
 
@@ -42,7 +42,7 @@ class PageFacetsTest {
     @Test
     void sectionFacets() throws Exception {
         Reader reader = new StringReader("{\"sections\" : {}}");
-        PageFacets facets = INSTANCE.readValue(reader, PageFacets.class);
+        PageFacets facets = INSTANCE.mapper().readValue(reader, PageFacets.class);
         System.out.println(facets.getSections());
     }
 }

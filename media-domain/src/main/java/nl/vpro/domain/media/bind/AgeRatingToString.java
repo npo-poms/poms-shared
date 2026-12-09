@@ -2,14 +2,14 @@ package nl.vpro.domain.media.bind;
 
 import lombok.extern.slf4j.Slf4j;
 
-import java.io.IOException;
+import tools.jackson.core.JsonGenerator;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.ValueSerializer;
+
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
 
 import nl.vpro.domain.media.AgeRating;
 
@@ -23,10 +23,10 @@ public class AgeRatingToString {
     private AgeRatingToString() {
     }
 
-    public static class Serializer extends JsonSerializer<AgeRating> {
+    public static class Serializer extends ValueSerializer<AgeRating> {
 
         @Override
-        public void serialize(AgeRating value, JsonGenerator jgen, SerializerProvider provider) throws IOException {
+        public void serialize(AgeRating value, JsonGenerator jgen, SerializationContext provider) {
             if (value == AgeRating.NOT_YET_RATED){
                 jgen.writeNull();
             } else {
@@ -35,11 +35,11 @@ public class AgeRatingToString {
         }
     }
 
-    public static class Deserializer extends JsonDeserializer<AgeRating> {
+    public static class Deserializer extends ValueDeserializer<AgeRating> {
         @Override
-        public AgeRating deserialize(JsonParser jp, DeserializationContext ctxt) throws IOException {
+        public AgeRating deserialize(JsonParser jp, DeserializationContext ctxt) {
             try {
-                return AgeRating.xmlValueOf(jp.getText());
+                return AgeRating.xmlValueOf(jp.getString());
             } catch (IllegalArgumentException iae) {
                 log.warn(iae.getMessage());
                 return null;

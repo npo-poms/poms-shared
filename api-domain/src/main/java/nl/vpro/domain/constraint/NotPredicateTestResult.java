@@ -2,6 +2,7 @@ package nl.vpro.domain.constraint;
 
 import jakarta.xml.bind.annotation.XmlElement;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 
 /**

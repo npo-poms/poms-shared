@@ -14,10 +14,11 @@ import java.util.*;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import tools.jackson.core.JacksonException;
 
-import com.fasterxml.jackson.databind.MappingIterator;
-import com.fasterxml.jackson.dataformat.csv.CsvMapper;
-import com.fasterxml.jackson.dataformat.csv.CsvSchema;
+import tools.jackson.databind.MappingIterator;
+import tools.jackson.dataformat.csv.CsvMapper;
+import tools.jackson.dataformat.csv.CsvSchema;
 
 import nl.vpro.domain.user.Broadcaster;
 import nl.vpro.domain.user.BroadcasterService;
@@ -92,7 +93,7 @@ public class CSVBroadcasterService implements BroadcasterService {
                     .build();
                 result.put(broadcaster.getId(), broadcaster);
             }
-        } catch (IOException e) {
+        } catch (JacksonException e) {
             throw new IllegalArgumentException("Could not parse broadcaster CSV", e);
         }
         return result;

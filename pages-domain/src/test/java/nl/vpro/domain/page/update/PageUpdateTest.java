@@ -17,9 +17,9 @@ import nl.vpro.domain.media.MediaClassificationService;
 import nl.vpro.domain.page.*;
 import nl.vpro.domain.support.License;
 import nl.vpro.domain.user.*;
+import nl.vpro.jackson3.Jackson3Mapper;
 import nl.vpro.domain.user.Portal;
-import nl.vpro.jackson2.Jackson2Mapper;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.serialize.SerializeTestUtil;
 
 import static java.util.Collections.singletonList;
@@ -150,7 +150,7 @@ class PageUpdateTest {
             )
             .build();
         assertThat(page.getWorkflow()).isEqualTo(PageWorkflow.PUBLISHED);
-        PageUpdate rounded = Jackson2TestUtil.roundTripAndSimilarAndEquals(Jackson2Mapper.getPublisherInstance(), page, """
+        PageUpdate rounded = Jackson3TestUtil.roundTripAndSimilarAndEquals(Jackson3Mapper.getPublisherInstance().mapper(), page, """
             {
               "type" : "ARTICLE",
               "url" : "http://3voor12-beta-test.vpro.nl/lokaal/amsterdam/archief/Nieuws-test-pagina.html",

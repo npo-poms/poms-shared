@@ -8,12 +8,10 @@ import java.util.*;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-
 import nl.vpro.domain.image.backend.BackendImage;
-import nl.vpro.jackson2.Jackson2Mapper;
+import nl.vpro.jackson3.Jackson3Mapper;
 
-import static nl.vpro.test.util.jackson2.Jackson2TestUtil.assertThatJson;
+import static nl.vpro.test.util.jackson3.Jackson3TestUtil.assertThatJson;
 
 
 @Slf4j
@@ -112,7 +110,7 @@ class ImageSourceServiceTest {
                 }""");
 
         ImageMetadata metadata = ImageMetadata.of(supplier);
-        assertThatJson(Jackson2Mapper.getModelInstance(), metadata)
+        assertThatJson(Jackson3Mapper.getModelInstance().mapper(), metadata)
             .withoutRemarshalling()
             .isSimilarTo("""
                 {
@@ -181,7 +179,7 @@ class ImageSourceServiceTest {
      */
 
     @Test
-    void forBackendImage() throws JsonProcessingException {
+    void forBackendImage() {
         BackendImage  image = BackendImage.builder()
             .imageFormat(ImageFormat.JPG)
             .title("bla")
@@ -191,10 +189,10 @@ class ImageSourceServiceTest {
         image.setCreationInstant(Instant.ofEpochMilli(1675851618171L));
         image.setId(123L);
 
-        log.info("{}", Jackson2Mapper.getPrettyInstance().writeValueAsString(image));
+        log.info("{}", Jackson3Mapper.getPrettyInstance().mapper().writeValueAsString(image));
         ImageMetadata imageMetadata = ImageMetadata.of(image);
         imageMetadata.getSourceSet().forEach((k, v) -> log.info("{} {}", k, v));
-        assertThatJson(Jackson2Mapper.getModelInstance(), imageMetadata)
+        assertThatJson(Jackson3Mapper.getModelInstance().mapper(), imageMetadata)
             .withoutRemarshalling()
             .isSimilarTo("""
                 {

@@ -10,7 +10,7 @@ import jakarta.validation.*;
 
 import org.junit.jupiter.api.*;
 
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -74,7 +74,7 @@ class SectionTest {
         Portal portal = new Portal();
         portal.setId("vpronl");
         portal.setSection(target);
-        Portal result = Jackson2TestUtil.roundTripAndSimilar(portal, """
+        Portal result = Jackson3TestUtil.roundTripAndSimilar(portal, """
             {
               "id" : "vpronl",
               "section" : {

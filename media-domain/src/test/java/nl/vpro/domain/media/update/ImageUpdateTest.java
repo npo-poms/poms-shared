@@ -15,7 +15,7 @@ import org.junit.jupiter.api.parallel.Isolated;
 import nl.vpro.domain.image.ImageType;
 import nl.vpro.domain.support.License;
 import nl.vpro.i18n.Locales;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 import nl.vpro.validation.WarningValidatorGroup;
 import nl.vpro.validation.WeakWarningValidatorGroup;
@@ -60,7 +60,7 @@ class ImageUpdateTest {
         update.setLicense(License.CC_BY);
         update.setSourceName("placeholdit");
         update.setCredits(getClass().getName());
-        Jackson2TestUtil.roundTripAndSimilar(update, """
+        Jackson3TestUtil.roundTripAndSimilar(update, """
             {
               "title" : "title",
               "sourceName" : "placeholdit",
@@ -89,7 +89,7 @@ class ImageUpdateTest {
         update.setSourceName("placeholdit");
         update.setCredits(getClass().getName());
         assertThat(Validation.getValidator().validate(update)).isEmpty();
-        Jackson2TestUtil.roundTripAndSimilar(update, """
+        Jackson3TestUtil.roundTripAndSimilar(update, """
             {
               "title" : "title",
               "sourceName" : "placeholdit",

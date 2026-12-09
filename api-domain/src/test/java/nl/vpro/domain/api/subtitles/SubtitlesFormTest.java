@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import nl.vpro.domain.api.SimpleTextMatcher;
 import nl.vpro.domain.api.TextMatcher;
 import nl.vpro.domain.api.TextMatcherList;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
 /**
@@ -24,7 +24,7 @@ class SubtitlesFormTest {
                     .types(TextMatcherList.must(TextMatcher.must("CAPTION")))
                     .build()
             ).build();
-        Jackson2TestUtil.roundTripAndSimilar(form, """
+        Jackson3TestUtil.roundTripAndSimilar(form, """
             {
               "searches" : {
                 "text" : "bla",

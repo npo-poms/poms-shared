@@ -19,6 +19,7 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import org.jspecify.annotations.NonNull;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 import nl.vpro.domain.Identifiable;
@@ -51,6 +52,7 @@ public class Tag implements Serializable, Comparable<Tag>, Identifiable<Long> {
     public Tag() {
     }
 
+    @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     public Tag(final String text) {
         setText(text);
     }

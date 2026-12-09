@@ -2,10 +2,12 @@ package nl.vpro.domain.bind;
 
 import lombok.extern.slf4j.Slf4j;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.SerializerProvider;
-import com.fasterxml.jackson.databind.ser.PropertyWriter;
-import com.fasterxml.jackson.databind.ser.impl.SimpleBeanPropertyFilter;
+import tools.jackson.core.JsonGenerator;
+
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ser.std.SimpleBeanPropertyFilter;
+
+import tools.jackson.databind.ser.PropertyWriter;
 
 import nl.vpro.domain.Embargo;
 import nl.vpro.jackson.Views;
@@ -34,7 +36,7 @@ public class PublicationFilter extends SimpleBeanPropertyFilter {
      */
     public static final ThreadLocal<Boolean> ENABLED = ThreadLocal.withInitial(() -> false);
 
-    protected static boolean filter(Object pojo, SerializerProvider prov) {
+    protected static boolean filter(Object pojo, SerializationContext prov) {
         Class<?> activeView = prov.getActiveView();
         if (ENABLED.get() && Views.Publisher.class.isAssignableFrom(activeView)) {
             if (pojo instanceof Embargo embargo) {
@@ -45,16 +47,16 @@ public class PublicationFilter extends SimpleBeanPropertyFilter {
     }
 
     @Override
-    public void serializeAsField(Object pojo, JsonGenerator gen, SerializerProvider prov, PropertyWriter writer) throws Exception {
+    public void serializeAsProperty(Object pojo, JsonGenerator gen, SerializationContext prov, PropertyWriter writer) throws Exception {
         if (filter(pojo, prov)) {
             log.debug("Skipping write of {}", pojo);
             return;
         }
-        super.serializeAsField(pojo, gen, prov, writer);
+        super.serializeAsProperty(pojo, gen, prov, writer);
     }
 
     @Override
-    public void serializeAsElement(Object elementValue, JsonGenerator gen, SerializerProvider prov, PropertyWriter writer) throws Exception {
+    public void serializeAsElement(Object elementValue, JsonGenerator gen, SerializationContext prov, PropertyWriter writer) throws Exception {
         if (filter(elementValue, prov)) {
             log.debug("Skipping write of element {}", elementValue);
             return;

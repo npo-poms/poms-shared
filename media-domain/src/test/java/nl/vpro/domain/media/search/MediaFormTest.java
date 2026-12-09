@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 import org.junit.jupiter.api.Test;
 
 import nl.vpro.domain.media.Schedule;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
 import static nl.vpro.domain.media.search.MediaFormText.parseAND;
@@ -47,7 +47,7 @@ class MediaFormTest {
     @Test
     void json() {
 
-        Jackson2TestUtil.roundTripAndSimilar(form, """
+        Jackson3TestUtil.roundTripAndSimilar(form, """
                 {
                     "pager" : {
                       "offset" : 0,
