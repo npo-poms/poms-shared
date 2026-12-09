@@ -177,7 +177,7 @@ public class ImageSource implements Serializable, Comparable<ImageSource> {
             this.type = type;
             this.format = format;
         }
-        @JsonCreator
+        @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
         public Key(String key) {
             int lastU = key.lastIndexOf('.');
             if (lastU > 0) {

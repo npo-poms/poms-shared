@@ -11,7 +11,7 @@ public record SubGenreType(
     @Nullable String name
 ) {
 
-    @JsonCreator
+    @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     public SubGenreType(String name) {
         this(null, name);
     }

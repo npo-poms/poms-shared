@@ -179,7 +179,7 @@ public class License implements Displayable, Serializable { // Not an enum, beca
     }
 
 
-    @JsonCreator
+    @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     public License(@LicenseId String id) {
         this.id = id;
     }
