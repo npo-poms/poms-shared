@@ -2,7 +2,7 @@ package nl.vpro.domain.media.update;
 
 import org.junit.jupiter.api.Test;
 
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
 class UploadResponseTest {
@@ -25,7 +25,7 @@ class UploadResponseTest {
     void json() {
        UploadResponse response = new UploadResponse("mid_123", 200, "succes", "foobar", 1000L, null, true);
 
-        Jackson2TestUtil.assertThatJson(response).isSimilarTo("""
+        Jackson3TestUtil.assertThatJson(response).isSimilarTo("""
             {
               "statusCode" : 200,
               "mid" : "mid_123",

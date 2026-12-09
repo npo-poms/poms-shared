@@ -10,9 +10,10 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.Pattern;
 import jakarta.xml.bind.annotation.*;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonDeserialize;
 
 import nl.vpro.domain.media.gtaa.*;
 

@@ -16,8 +16,8 @@ import nl.vpro.domain.api.media.MediaFacetsBuilder;
 import nl.vpro.domain.api.media.MediaSearch;
 import nl.vpro.domain.page.PageType;
 import nl.vpro.domain.page.RelationDefinition;
-import nl.vpro.jackson2.Jackson2Mapper;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.jackson3.Jackson3Mapper;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 
 /**
  * @author Roelof Jan Koekoek
@@ -38,7 +38,7 @@ class PageFormBuilderTest {
             .relationText(RelationDefinition.of("DIRECTOR", "VPRO"), "Stanley Kubrick")
             .relationText(RelationDefinition.of("DIRECTOR", "VPRO"), ExtendedTextMatcher.not("Quintin Tarentino"))
             .build();
-        PageForm result = Jackson2TestUtil.roundTripAndSimilar(form,
+        PageForm result = Jackson3TestUtil.roundTripAndSimilar(form,
             """
                 {
                   "searches" : {
@@ -102,7 +102,7 @@ class PageFormBuilderTest {
                 .build())
             .build();
 
-        System.out.println(Jackson2Mapper.getInstance().writeValueAsString(form));
+        System.out.println(Jackson3Mapper.getInstance().mapper().writeValueAsString(form));
 
     }
 }

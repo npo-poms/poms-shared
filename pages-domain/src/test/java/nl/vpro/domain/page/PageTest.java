@@ -11,8 +11,8 @@ import nl.vpro.domain.Xmlns;
 import nl.vpro.domain.classification.ClassificationServiceLocator;
 import nl.vpro.domain.media.*;
 import nl.vpro.domain.support.License;
-import nl.vpro.jackson2.Jackson2Mapper;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.jackson3.Jackson3Mapper;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -58,7 +58,7 @@ class PageTest {
 
     @Test
     void withEverythingJson() throws Exception {
-        Page rounded = Jackson2TestUtil.roundTripAndSimilar(Jackson2Mapper.getPublisherInstance(), page, getClass().getResourceAsStream("/page-with-everything.json"));
+        Page rounded = Jackson3TestUtil.roundTripAndSimilar(Jackson3Mapper.getPublisherInstance().mapper(), page, getClass().getResourceAsStream("/page-with-everything.json"));
         assertThat(rounded).isEqualTo(page);
     }
 

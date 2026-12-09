@@ -14,7 +14,7 @@ import jakarta.xml.bind.annotation.*;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 
 import com.fasterxml.jackson.annotation.*;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonDeserialize;
 
 import nl.vpro.domain.PersonInterface;
 import nl.vpro.domain.media.gtaa.EmbeddablePerson;
@@ -125,7 +125,7 @@ public class Person extends Credits implements PersonInterface {
         Boolean gtaaKnownAs,
         String name,
         String externalId
-        ) {
+    ) {
         this.id = id;
         this.role = role;
         setName(name);

@@ -1,20 +1,18 @@
 package nl.vpro.domain.page;
 
-import java.io.IOException;
+import tools.jackson.databind.ValueDeserializer;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
 
 /**
  * @author Michiel Meeuwissen
  * @since 3.2
  */
-public class PageTypeDeserializer extends JsonDeserializer<PageType> {
+public class PageTypeDeserializer extends ValueDeserializer<PageType> {
     @Override
-    public PageType deserialize(JsonParser jp, DeserializationContext ctxt) throws IOException, JsonProcessingException {
-        String value = jp.getText();
+    public PageType deserialize(JsonParser jp, DeserializationContext ctxt) {
+        String value = jp.getString();
         if ("NEWS".equals(value)) {
             value = "ARTICLE";
         }

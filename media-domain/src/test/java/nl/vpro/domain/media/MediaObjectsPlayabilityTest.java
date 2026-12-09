@@ -22,14 +22,13 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.ObjectNode;
 import com.google.common.collect.Range;
 
 import nl.vpro.domain.bind.PublicationFilter;
 import nl.vpro.domain.media.support.OwnerType;
 import nl.vpro.domain.media.support.Workflow;
-import nl.vpro.jackson2.Jackson2Mapper;
+import nl.vpro.jackson3.Jackson3Mapper;
 import nl.vpro.util.Ranges;
 
 import static nl.vpro.domain.Changeables.CLOCK;
@@ -403,29 +402,29 @@ final class MediaObjectsPlayabilityTest {
 
     @ParameterizedTest
     @MethodSource("nowCases")
-    void nowPlayable(String description, Supplier<MediaObject> supplier, Platform[] expectedPlatforms) throws JsonProcessingException {
+    void nowPlayable(String description, Supplier<MediaObject> supplier, Platform[] expectedPlatforms) {
         MediaObject object = supplier.get();
         assertThat(MediaObjects.nowPlayable(object)).containsExactly(expectedPlatforms);
         // should still be valid if mediaobject gets published
-        MediaObject published = Jackson2Mapper.getLenientInstance().treeToValue(Jackson2Mapper.getPublisherInstance().valueToTree(object), MediaObject.class);
+        MediaObject published = Jackson3Mapper.getLenientInstance().mapper().treeToValue(Jackson3Mapper.getPublisherInstance().mapper().valueToTree(object), MediaObject.class);
         assertThat(MediaObjects.nowPlayable(published)).containsExactly(expectedPlatforms);
     }
 
 
     @ParameterizedTest
     @MethodSource("wasCases")
-    void wasPlayable(String description, Supplier<MediaObject> supplier, Platform[] expectedPlatforms) throws JsonProcessingException {
+    void wasPlayable(String description, Supplier<MediaObject> supplier, Platform[] expectedPlatforms) {
         MediaObject object = supplier.get();
         assertThat(MediaObjects.wasPlayable(object)).containsExactly(expectedPlatforms);
         // should still be valid if mediaobject gets published
-        MediaObject published = Jackson2Mapper.getLenientInstance().treeToValue(Jackson2Mapper.getPublisherInstance().valueToTree(object), MediaObject.class);
+        MediaObject published = Jackson3Mapper.getLenientInstance().mapper().treeToValue(Jackson3Mapper.getPublisherInstance().mapper().valueToTree(object), MediaObject.class);
         assertThat(MediaObjects.wasPlayable(published)).containsExactly(expectedPlatforms);
     }
 
 
     @ParameterizedTest
     @MethodSource("willCases")
-    void willBePlayable(String description,  Supplier<MediaObject> supplier, Platform[] expectedPlatforms) throws JsonProcessingException {
+    void willBePlayable(String description,  Supplier<MediaObject> supplier, Platform[] expectedPlatforms) {
         MediaObject object = supplier.get();
         for (Platform platform : expectedPlatforms) {
             assertThat(MediaObjects.willBePlayable(platform, object)).isTrue();
@@ -440,7 +439,7 @@ final class MediaObjectsPlayabilityTest {
         }
         assertThat(MediaObjects.willBePlayable(object)).containsExactly(expectedPlatforms);
         // should still be valid if mediaobject gets published
-        MediaObject published = Jackson2Mapper.getLenientInstance().treeToValue(Jackson2Mapper.getPublisherInstance().valueToTree(object), MediaObject.class);
+        MediaObject published = Jackson3Mapper.getLenientInstance().mapper().treeToValue(Jackson3Mapper.getPublisherInstance().mapper().valueToTree(object), MediaObject.class);
         assertThat(MediaObjects.willBePlayable(published))
             .withFailMessage("after unmarshalling no " + Arrays.asList(expectedPlatforms))
             .containsExactly(expectedPlatforms);
@@ -477,24 +476,24 @@ final class MediaObjectsPlayabilityTest {
                     String description = (String) a.get()[0];
                     File file = new File(dest, description + ".json");
                     log.info("{} Creating {}", count.incrementAndGet(), file);
-                    ObjectNode result = Jackson2Mapper.getInstance().createObjectNode();
+                    ObjectNode result = Jackson3Mapper.getInstance().mapper().createObjectNode();
                     result.put("description", description);
                     ExpectedPlatforms expectedPlatforms = (ExpectedPlatforms) a.get()[2];
                     result.set("publishedNowExpectedPlatforms",
-                            Jackson2Mapper.getInstance().valueToTree(expectedPlatforms.getPublishedNow()));
-                    result.set("publishedWasExpectedPlatforms", Jackson2Mapper.getInstance().valueToTree(expectedPlatforms.getPublishedWas()));
-                    result.set("publishedWillExpectedPlatforms", Jackson2Mapper.getInstance().valueToTree(expectedPlatforms.getPublishedWillBe()));
-                    result.set("nowExpectedPlatforms", Jackson2Mapper.getInstance().valueToTree(expectedPlatforms.getNow()));
-                    result.set("wasExpectedPlatforms", Jackson2Mapper.getInstance().valueToTree(expectedPlatforms.getWas()));
-                    result.set("willExpectedPlatforms", Jackson2Mapper.getInstance().valueToTree(expectedPlatforms.getWillBe()));
-                    result.set("ranges", Jackson2Mapper.getPrettyPublisherInstance().valueToTree(expectedPlatforms.getLongRanges()));
+                            Jackson3Mapper.getInstance().mapper().valueToTree(expectedPlatforms.getPublishedNow()));
+                    result.set("publishedWasExpectedPlatforms", Jackson3Mapper.getInstance().mapper().valueToTree(expectedPlatforms.getPublishedWas()));
+                    result.set("publishedWillExpectedPlatforms", Jackson3Mapper.getInstance().mapper().valueToTree(expectedPlatforms.getPublishedWillBe()));
+                    result.set("nowExpectedPlatforms", Jackson3Mapper.getInstance().mapper().valueToTree(expectedPlatforms.getNow()));
+                    result.set("wasExpectedPlatforms", Jackson3Mapper.getInstance().mapper().valueToTree(expectedPlatforms.getWas()));
+                    result.set("willExpectedPlatforms", Jackson3Mapper.getInstance().mapper().valueToTree(expectedPlatforms.getWillBe()));
+                    result.set("ranges", Jackson3Mapper.getPrettyPublisherInstance().mapper().valueToTree(expectedPlatforms.getLongRanges()));
 
                     MediaObject mo = ((Supplier<MediaObject>) a.get()[1]).get();
-                    result.set("publishedMediaObject", Jackson2Mapper.getPrettyPublisherInstance().valueToTree(mo));
-                    result.set("mediaObject", Jackson2Mapper.getPrettyInstance().valueToTree(mo));
+                    result.set("publishedMediaObject", Jackson3Mapper.getPrettyPublisherInstance().mapper().valueToTree(mo));
+                    result.set("mediaObject", Jackson3Mapper.getPrettyInstance().mapper().valueToTree(mo));
 
                     try (OutputStream outputStream = Files.newOutputStream(file.toPath())) {
-                        Jackson2Mapper.getPrettyPublisherInstance().writer().writeValue(outputStream, result);
+                        Jackson3Mapper.getPrettyPublisherInstance().writer().writeValue(outputStream, result);
                     }
                 } catch (Exception e) {
                     log.error(e.getMessage(), e);

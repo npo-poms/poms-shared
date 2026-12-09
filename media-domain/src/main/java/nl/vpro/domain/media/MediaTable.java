@@ -19,12 +19,12 @@ import org.apache.commons.lang3.StringUtils;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.math.abstractalgebra.Streamable;
 
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Iterators;
 
-import nl.vpro.jackson2.StringInstantToJsonTimestamp;
+import nl.vpro.jackson3.StringInstantToJsonTimestamp;
 import nl.vpro.xml.bind.InstantXmlAdapter;
 
 import static nl.vpro.domain.media.MediaObjects.deepCopy;

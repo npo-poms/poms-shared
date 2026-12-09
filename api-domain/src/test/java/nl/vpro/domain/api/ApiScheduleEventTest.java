@@ -19,8 +19,8 @@ import org.xmlunit.diff.Diff;
 
 import nl.vpro.domain.api.media.ScheduleResult;
 import nl.vpro.domain.media.*;
-import nl.vpro.jackson2.Jackson2Mapper;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.jackson3.Jackson3Mapper;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -36,9 +36,9 @@ class ApiScheduleEventTest implements ComparableTheory<ScheduleEvent> {
             .creationDate(Instant.ofEpochMilli(1409733642642L))
             .build();
         ApiScheduleEvent scheduleEvent = new ApiScheduleEvent(program.getScheduleEvents().first(), program);
-        String json = Jackson2Mapper.getInstance().writeValueAsString(scheduleEvent);
+        String json = Jackson3Mapper.getInstance().mapper().writeValueAsString(scheduleEvent);
 
-        Jackson2TestUtil.assertThatJson(json)
+        Jackson3TestUtil.assertThatJson(json)
             .isSimilarTo("""
 {
   "titles" : [ {

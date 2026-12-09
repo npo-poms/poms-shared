@@ -2,7 +2,7 @@ package nl.vpro.domain.api;
 
 import org.junit.jupiter.api.Test;
 
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -18,7 +18,7 @@ class SimpleTextMatcherTest {
 
     @Test
     void json() {
-        Jackson2TestUtil.roundTripAndSimilar(SimpleTextMatcher.builder().semantic(true).value("foobar").build(), """
+        Jackson3TestUtil.roundTripAndSimilar(SimpleTextMatcher.builder().semantic(true).value("foobar").build(), """
             {
               "value" : "foobar",
               "semantic" : true

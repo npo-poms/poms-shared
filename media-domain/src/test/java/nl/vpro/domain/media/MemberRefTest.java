@@ -5,10 +5,8 @@ import java.util.TreeSet;
 
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-
-import nl.vpro.jackson2.Jackson2Mapper;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.jackson3.Jackson3Mapper;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -54,7 +52,7 @@ class MemberRefTest {
 
     @Test
     void json() {
-        Jackson2TestUtil.roundTripAndSimilar(Jackson2Mapper.getPublisherInstance(), ref,
+        Jackson3TestUtil.roundTripAndSimilar(Jackson3Mapper.getPublisherInstance().mapper(), ref,
             """
                 {
                   "midRef" : "MID_123",
@@ -77,7 +75,7 @@ class MemberRefTest {
     }
 
     @Test
-    void withRecursive() throws JsonProcessingException {
+    void withRecursive() {
 
         String example  = """
             {
@@ -88,7 +86,7 @@ class MemberRefTest {
                 } ]
               }""";
 
-        MemberRef r = Jackson2Mapper.getLenientInstance().readerFor(MemberRef.class).readValue(example);
+        MemberRef r = Jackson3Mapper.getLenientInstance().readerFor(MemberRef.class).readValue(example);
         assertThat(r.getChildMid()).isNull();
         RecursiveMemberRef firstMemberOf = r.getMemberOf().first();
         assertThat(firstMemberOf.getChildMid()).isEqualTo("g2");

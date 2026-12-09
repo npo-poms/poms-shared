@@ -5,7 +5,7 @@ import java.util.Locale;
 
 import org.junit.jupiter.api.Test;
 
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
 /**
@@ -33,7 +33,7 @@ class MediaObjectTranslationTest {
         trans.setCreationInstant(Instant.EPOCH);
         trans.setMainTitle("bla bla");
 
-        Jackson2TestUtil.roundTripAndSimilar(trans, """
+        Jackson3TestUtil.roundTripAndSimilar(trans, """
             {
               "mid" : "MID_1234",
               "creationDate" : 0,

@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 import nl.vpro.domain.api.media.MediaFacetsResult;
 import nl.vpro.domain.api.media.MediaSearchResult;
 import nl.vpro.domain.media.MediaObject;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
 class MediaSearchResultTest {
@@ -22,7 +22,7 @@ class MediaSearchResultTest {
         MediaFacetsResult facets = new MediaFacetsResult();
         facets.setAgeRatings(new ArrayList<>());
         result.setFacets(facets);
-        MediaSearchResult rounded = Jackson2TestUtil.roundTripAndSimilar(result, """
+        MediaSearchResult rounded = Jackson3TestUtil.roundTripAndSimilar(result, """
             {
               "facets" : {
               },

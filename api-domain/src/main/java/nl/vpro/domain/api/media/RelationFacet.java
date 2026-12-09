@@ -7,6 +7,7 @@ package nl.vpro.domain.api.media;
 import jakarta.validation.Valid;
 import jakarta.xml.bind.annotation.*;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import nl.vpro.domain.api.FacetOrder;

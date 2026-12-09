@@ -9,8 +9,8 @@ import jakarta.xml.bind.JAXB;
 import org.junit.jupiter.api.Test;
 
 import nl.vpro.domain.api.*;
-import nl.vpro.jackson2.Jackson2Mapper;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.jackson3.Jackson3Mapper;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -67,14 +67,14 @@ class MediaFacetsTest {
             )
         ));
 
-        String json = Jackson2Mapper.getInstance().writeValueAsString(in);
+        String json = Jackson3Mapper.getInstance().mapper().writeValueAsString(in);
         String example = "{\"sortDates\":[\"THIS_WEEK\",\"YEAR\",{\"name\":\"MyFacet\",\"begin\":0,\"end\":1000}]}";
         assertThat(json).isEqualTo(example);
 
-        MediaFacets out = Jackson2Mapper.getInstance().readValue(json, MediaFacets.class);
+        MediaFacets out = Jackson3Mapper.getInstance().mapper().readValue(json, MediaFacets.class);
 
         assertThat(out.getSortDates().getRanges()).hasSize(3);
-        Jackson2TestUtil.roundTripAndSimilar(in,example);
+        Jackson3TestUtil.roundTripAndSimilar(in,example);
         assertThat(out.getSortDates().getRanges().get(0)).isEqualTo(DateRangePreset.THIS_WEEK);
         assertThat(out.getSortDates().getRanges().get(1)).isEqualTo(new DateRangeInterval("1YEAR"));
 
@@ -95,14 +95,14 @@ class MediaFacetsTest {
             )
         );
 
-        String json = Jackson2Mapper.getInstance().writeValueAsString(in);
+        String json = Jackson3Mapper.getInstance().mapper().writeValueAsString(in);
         String example = "{\"durations\":[\"2 MINUTES\",{\"name\":\"MyFacet\",\"begin\":0,\"end\":1000}]}";
         assertThat(json).isEqualTo(example);
 
-        MediaFacets out = Jackson2Mapper.getInstance().readValue(json, MediaFacets.class);
+        MediaFacets out = Jackson3Mapper.getInstance().mapper().readValue(json, MediaFacets.class);
 
         assertThat(out.getDurations().getRanges()).hasSize(2);
-        Jackson2TestUtil.roundTripAndSimilar(in, example);
+        Jackson3TestUtil.roundTripAndSimilar(in, example);
         assertThat(out.getDurations().getRanges().get(0)).isEqualTo(new DurationRangeInterval("2 minute"));
         assertThat(out.getDurations().getRanges().get(1)).isEqualTo(new DurationRangeFacetItem(
             "MyFacet",
@@ -116,7 +116,7 @@ class MediaFacetsTest {
     void getSortDateJsonNoArray() throws Exception {
         String json = "{\"sortDates\": \"YEAR\"}";
 
-        MediaFacets out = Jackson2Mapper.getInstance().readValue(json, MediaFacets.class);
+        MediaFacets out = Jackson3Mapper.getInstance().mapper().readValue(json, MediaFacets.class);
 
         assertThat(out.getSortDates().getRanges()).hasSize(1);
     }
@@ -232,7 +232,7 @@ class MediaFacetsTest {
         MediaFacet facet = new MediaFacet();
         facet.setFilter(search);
 
-        MediaFacet out = Jackson2TestUtil.roundTripAndSimilar(facet,
+        MediaFacet out = Jackson3TestUtil.roundTripAndSimilar(facet,
             "{\"sort\":\"VALUE_ASC\",\"max\":24,\"filter\":{\"text\":\"find me\"}}"
         );
         assertThat(out.getFilter()).isInstanceOf(MediaSearch.class);
@@ -253,7 +253,7 @@ class MediaFacetsTest {
               }
             }""";
 
-        MediaForm form = Jackson2Mapper.getLenientInstance().readValue(example, MediaForm.class);
+        MediaForm form = Jackson3Mapper.getLenientInstance().mapper().readValue(example, MediaForm.class);
 
         assertThat(form.getFacets().getTitles()).isNotNull();
         assertThat(form.getFacets().getTitles().getMax()).isEqualTo(23);

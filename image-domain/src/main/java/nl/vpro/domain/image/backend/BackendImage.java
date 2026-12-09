@@ -23,8 +23,8 @@ import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.meeuw.functional.ThrowAnySupplier;
 
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 import nl.vpro.domain.*;
 import nl.vpro.domain.image.ImageFormat;
@@ -33,7 +33,7 @@ import nl.vpro.domain.media.support.MutableOwnable;
 import nl.vpro.domain.media.support.OwnerType;
 import nl.vpro.domain.support.License;
 import nl.vpro.domain.user.Editor;
-import nl.vpro.jackson2.StringInstantToJsonTimestamp;
+import nl.vpro.jackson3.StringInstantToJsonTimestamp;
 import nl.vpro.validation.PomsValidatorGroup;
 import nl.vpro.validation.WarningValidatorGroup;
 import nl.vpro.xml.bind.InstantXmlAdapter;

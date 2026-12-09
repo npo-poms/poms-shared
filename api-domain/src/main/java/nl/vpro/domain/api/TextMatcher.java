@@ -11,8 +11,8 @@ import jakarta.xml.bind.annotation.XmlType;
 
 import org.meeuw.xml.bind.annotation.XmlDocumentation;
 
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 import nl.vpro.domain.api.jackson.TextMatcherJson;
 import nl.vpro.domain.api.validation.ValidTextMatcher;

@@ -22,14 +22,14 @@ import org.checkerframework.checker.nullness.qual.Nullable;
 import org.hibernate.annotations.*;
 
 import com.fasterxml.jackson.annotation.*;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 import nl.vpro.domain.*;
 import nl.vpro.domain.media.support.MutableOwnable;
 import nl.vpro.domain.media.support.OwnerType;
 import nl.vpro.domain.user.Editor;
-import nl.vpro.jackson2.StringInstantToJsonTimestamp;
+import nl.vpro.jackson3.StringInstantToJsonTimestamp;
 import nl.vpro.jackson.Views;
 import nl.vpro.xml.bind.InstantXmlAdapter;
 

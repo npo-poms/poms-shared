@@ -9,7 +9,7 @@ import nl.vpro.domain.api.Result;
 import nl.vpro.domain.api.SearchResultItem;
 import nl.vpro.domain.subtitles.StandaloneCue;
 import nl.vpro.domain.subtitles.SubtitlesType;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
 /**
@@ -38,7 +38,7 @@ class SubtitlesSearchResultTest {
         StandaloneCue cue1 = StandaloneCue.standaloneBuilder().content("bla").type(SubtitlesType.CAPTION).start(Duration.ofSeconds(10)).build();
         SearchResultItem<StandaloneCue> item = new SearchResultItem<>(cue1);
         SubtitlesSearchResult result = new SubtitlesSearchResult(Arrays.asList(item), 0L, 10, Result.Total.equalsTo(100L));
-        Jackson2TestUtil.roundTripAndSimilar(result, """
+        Jackson3TestUtil.roundTripAndSimilar(result, """
             {
               "total" : 100,
               "totalQualifier" : "EQUAL_TO",

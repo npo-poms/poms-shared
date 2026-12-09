@@ -13,8 +13,8 @@ import jakarta.xml.bind.annotation.XmlRootElement;
 
 import org.junit.jupiter.api.Test;
 
-import nl.vpro.jackson2.Jackson2Mapper;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.jackson3.Jackson3Mapper;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -55,7 +55,7 @@ final class LicenseTest {
 
     @Test
     void json() {
-        Jackson2TestUtil.roundTripAndSimilar(new A(License.CC_BY), """
+        Jackson3TestUtil.roundTripAndSimilar(new A(License.CC_BY), """
             {
               "license" : "CC_BY"
             }""");
@@ -95,7 +95,7 @@ final class LicenseTest {
 
     @Test
     void futureIdsCanBeUnmarshalledJson() throws Exception {
-        A a = Jackson2Mapper.getInstance().readValue(new StringReader("""
+        A a = Jackson3Mapper.getInstance().mapper().readValue(new StringReader("""
             {
               "license" : "FUTURE_LICENSE"
             }"""), A.class);
@@ -106,7 +106,7 @@ final class LicenseTest {
 
     @Test
     void futureIdsAreInvalidThough() throws Exception {
-        A a = Jackson2Mapper.getInstance().readValue(new StringReader("""
+        A a = Jackson3Mapper.getInstance().mapper().readValue(new StringReader("""
             {
               "license" : "FUTURE_LICENSE"
             }"""), A.class);

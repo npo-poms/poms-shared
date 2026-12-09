@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import nl.vpro.domain.api.Match;
 import nl.vpro.domain.api.SimpleTextMatcher;
 import nl.vpro.domain.api.StandardMatchType;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -39,7 +39,7 @@ class PageFacetTest {
         PageFacet facet = new PageFacet();
         facet.setFilter(search);
 
-        PageFacet out = Jackson2TestUtil.roundTripAndSimilar(facet,
+        PageFacet out = Jackson3TestUtil.roundTripAndSimilar(facet,
             "{\"sort\":\"VALUE_ASC\", \"max\" : 24,\"filter\":{\"text\":\"find me\"}}"
         );
         assertThat(out.getFilter()).isInstanceOf(PageSearch.class);

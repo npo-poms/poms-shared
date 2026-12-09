@@ -1,15 +1,23 @@
 package nl.vpro.domain.api.jackson.media;
 
+import nl.vpro.domain.api.jackson.ParserUtil;
+
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.*;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.core.JsonGenerator;
+
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.ValueSerializer;
+
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 
 import nl.vpro.domain.api.FacetOrder;
 import nl.vpro.domain.api.media.MediaSearch;
@@ -26,9 +34,9 @@ public class TitleFacetListJson {
     private TitleFacetListJson() {
     }
 
-    public static class Serializer extends JsonSerializer<TitleFacetList> {
+    public static class Serializer extends ValueSerializer<TitleFacetList> {
         @Override
-        public void serialize(TitleFacetList facets, JsonGenerator jgen, SerializerProvider provider) throws IOException {
+        public void serialize(TitleFacetList facets, JsonGenerator jgen, SerializationContext provider) {
             if (facets.getFacets() == null)  {
                 // backwards compatible
                 writeBackwards(jgen, facets);
@@ -38,33 +46,32 @@ public class TitleFacetListJson {
                     writeBackwards(jgen, facets);
                 }
                 for (TitleFacet facet : facets.getFacets()) {
-                    jgen.writeObject(facet);
+                    jgen.writePOJO(facet);
                 }
                 jgen.writeEndArray();
             }
         }
     }
-    public static class Deserializer extends JsonDeserializer<TitleFacetList> {
+    public static class Deserializer extends ValueDeserializer<TitleFacetList> {
 
         @Override
-        public TitleFacetList deserialize(JsonParser jp, DeserializationContext ctxt) throws IOException {
+        public TitleFacetList deserialize(JsonParser jp, DeserializationContext ctxt) {
             TitleFacetList result = new TitleFacetList();
-            if(jp.getParsingContext().inObject()) {
+            if(jp.streamReadContext().inObject()) {
                 JsonNode jsonNode = jp.readValueAsTree();
                 if (! readBackwards(result, jp, jsonNode)) {
-                    TitleFacet f = jp.getCodec().readValue(jsonNode.traverse(jp.getCodec()), TitleFacet.class);
+                    TitleFacet f = ParserUtil.treeToValue(jp, jsonNode, TitleFacet.class);
                     result.setFacets(Arrays.asList(f));
                 }
-            } else if(jp.getParsingContext().inArray()) {
+            } else if(jp.streamReadContext().inArray()) {
                 List<TitleFacet> list = new ArrayList<>();
-                jp.clearCurrentToken();
-                Iterator<JsonNode> i = jp.readValuesAs(JsonNode.class);
+                Iterator<JsonNode> i = ParserUtil.readArrayValues(jp, JsonNode.class);
                 while(i.hasNext()) {
                     JsonNode n = i.next();
                     if (isBackwards(n)) {
                         readBackwards(result, jp, n);
                     } else {
-                        list.add(jp.getCodec().readValue(n.traverse(jp.getCodec()), TitleFacet.class));
+                        list.add(ParserUtil.treeToValue(jp, n, TitleFacet.class));
                     }
 
                 }
@@ -78,10 +85,10 @@ public class TitleFacetListJson {
         }
     }
 
-    protected static void writeBackwards(JsonGenerator jgen, TitleFacetList facets) throws IOException {
+    protected static void writeBackwards(JsonGenerator jgen, TitleFacetList facets) {
         jgen.writeStartObject();
-        jgen.writeObjectField("max", facets.getMax());
-        jgen.writeObjectField("sort", facets.getSort());
+        jgen.writePOJOProperty("max", facets.getMax());
+        jgen.writePOJOProperty("sort", facets.getSort());
         jgen.writeEndObject();
     }
 
@@ -101,16 +108,16 @@ public class TitleFacetListJson {
         return false;
     }
 
-    protected static boolean readBackwards(TitleFacetList result, JsonParser jp, JsonNode jsonNode) throws IOException {
+    protected static boolean readBackwards(TitleFacetList result, JsonParser jp, JsonNode jsonNode) {
         boolean readbackwards = false;
         JsonNode filter = jsonNode.get("filter");
         if (filter != null) {
-            result.setFilter(jp.getCodec().readValue(filter.traverse(jp.getCodec()), MediaSearch.class));
+            result.setFilter(ParserUtil.treeToValue(jp, filter, MediaSearch.class));
             readbackwards = true;
         }
         JsonNode subSearch = jsonNode.get("subSearch");
         if (subSearch != null) {
-            TitleSearch object = jp.getCodec().readValue(subSearch.traverse(jp.getCodec()), TitleSearch.class);
+            TitleSearch object = ParserUtil.treeToValue(jp, subSearch, TitleSearch.class);
             result.setSubSearch(object);
         }
         JsonNode max = jsonNode.get("max");
@@ -120,7 +127,7 @@ public class TitleFacetListJson {
         }
         JsonNode sort  = jsonNode.get("sort");
         if (sort != null) {
-            result.setSort(FacetOrder.backwardCompatibleValueOf(sort.textValue()));
+            result.setSort(FacetOrder.backwardCompatibleValueOf(sort.stringValue()));
             readbackwards = true;
         }
         return readbackwards;

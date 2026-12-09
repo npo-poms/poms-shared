@@ -8,6 +8,7 @@ import jakarta.xml.bind.annotation.XmlAttribute;
 import jakarta.xml.bind.annotation.XmlRootElement;
 import jakarta.xml.bind.annotation.XmlValue;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
@@ -47,14 +48,13 @@ public class Meta {
     String content;
 
 
-
     @lombok.Builder(builderClassName = "Builder")
     Meta(
         String parent,
         Integer sequence,
         String content,
         MetaType type
-        ) {
+    ) {
         this.parent = parent;
         this.sequence = sequence;
         this.content = content;

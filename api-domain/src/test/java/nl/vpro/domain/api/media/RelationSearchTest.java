@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import nl.vpro.domain.api.TextMatcher;
 import nl.vpro.domain.api.TextMatcherList;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 
 /**
  * @author Michiel Meeuwissen
@@ -17,7 +17,7 @@ class RelationSearchTest {
     void json() {
         RelationSearch search = new RelationSearch();
         search.setBroadcasters(TextMatcherList.must(TextMatcher.not("VPRO")));
-        Jackson2TestUtil.roundTripAndSimilarAndEquals(search, """
+        Jackson3TestUtil.roundTripAndSimilarAndEquals(search, """
             {
               "broadcasters" : {
                 "value" : "VPRO",

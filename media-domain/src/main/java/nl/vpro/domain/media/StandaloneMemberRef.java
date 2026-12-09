@@ -12,14 +12,15 @@ import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 import nl.vpro.domain.media.support.Ownable;
 import nl.vpro.domain.media.support.OwnerType;
-import nl.vpro.jackson2.StringInstantToJsonTimestamp;
+import nl.vpro.jackson3.StringInstantToJsonTimestamp;
 import nl.vpro.xml.bind.InstantXmlAdapter;
 
 /**
@@ -289,13 +290,13 @@ public class StandaloneMemberRef implements Serializable, Ownable, ParentChildRe
         private static final long serialVersionUID = 8764152600088414011L;
 
         String midRef;
-         String index;
+         Integer index;
          String childRef;
          ObjectType objectType;
 
         public IdType(String midRef, Integer index, String childRef, ObjectType objectType) {
             this.midRef = midRef;
-            this.index = (index == null ? "_" : String.valueOf(index));
+            this.index = index;
             this.childRef = childRef;
             this.objectType = objectType;
         }

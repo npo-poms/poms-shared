@@ -19,7 +19,7 @@ import nl.vpro.domain.Xmlns;
 import nl.vpro.domain.media.*;
 import nl.vpro.domain.media.support.*;
 import nl.vpro.domain.user.Broadcaster;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -146,7 +146,7 @@ class MediaUpdateListTest {
     void marshalStringsJson() {
         MediaUpdateList<String> xmlList = new MediaUpdateList<>("a", "b");
 
-        Jackson2TestUtil.assertThatJson(xmlList).isSimilarTo("""
+        Jackson3TestUtil.assertThatJson(xmlList).isSimilarTo("""
             {
                  "offset" : 0,
                  "totalCount" : 2,
@@ -184,7 +184,7 @@ class MediaUpdateListTest {
             ProgramUpdate.create(program));
 
 
-        Jackson2TestUtil.roundTripAndSimilar(list,
+        Jackson3TestUtil.roundTripAndSimilar(list,
             """
                 {
                      "offset" : 0,

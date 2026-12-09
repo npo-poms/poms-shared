@@ -7,7 +7,7 @@ import jakarta.xml.bind.JAXB;
 
 import org.junit.jupiter.api.Test;
 
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -44,7 +44,7 @@ class StreamingStatusTest {
         StreamingStatusImpl status = new StreamingStatusImpl();
         status.setWithDrm(StreamingStatus.Value.ONLINE);
 
-        Jackson2TestUtil.roundTripAndSimilar(status,
+        Jackson3TestUtil.roundTripAndSimilar(status,
             """
                 {
                     "withDrm" : "ONLINE",

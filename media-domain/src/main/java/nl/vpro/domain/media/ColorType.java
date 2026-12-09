@@ -3,11 +3,11 @@ package nl.vpro.domain.media;
 import jakarta.xml.bind.annotation.XmlEnum;
 import jakarta.xml.bind.annotation.XmlEnumValue;
 
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 import nl.vpro.util.XmlValued;
-import nl.vpro.jackson2.BackwardsCompatibleJsonEnum;
+import nl.vpro.jackson3.BackwardsCompatibleJsonEnum;
 
 
 /**

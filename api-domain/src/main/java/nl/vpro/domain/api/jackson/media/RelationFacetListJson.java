@@ -1,14 +1,21 @@
 package nl.vpro.domain.api.jackson.media;
 
-import java.io.IOException;
+import nl.vpro.domain.api.jackson.ParserUtil;
+
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.*;
-import com.fasterxml.jackson.databind.node.ArrayNode;
+import tools.jackson.core.JsonGenerator;
+
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.ValueSerializer;
+
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
 
 import nl.vpro.domain.api.media.MediaSearch;
 import nl.vpro.domain.api.media.RelationFacet;
@@ -23,50 +30,50 @@ public class RelationFacetListJson {
     private RelationFacetListJson() {
     }
 
-    public static class Serializer extends JsonSerializer<RelationFacetList> {
+    public static class Serializer extends ValueSerializer<RelationFacetList> {
         @Override
-        public void serialize(RelationFacetList facets, JsonGenerator jgen, SerializerProvider provider) throws IOException {
+        public void serialize(RelationFacetList facets, JsonGenerator jgen, SerializationContext provider) {
             if (facets.getFilter() != null || facets.getSubSearch() != null) {
                 jgen.writeStartObject();
                 if (facets.size() == 1) {
-                    jgen.writeObjectField("value", facets.iterator().next());
+                    jgen.writePOJOProperty("value", facets.iterator().next());
                 } else {
-                    jgen.writeArrayFieldStart("value");
+                    jgen.writeArrayPropertyStart("value");
                     for (RelationFacet matcher : facets) {
-                        jgen.writeObject(matcher);
+                        jgen.writePOJO(matcher);
                     }
                     jgen.writeEndArray();
                 }
                 if (facets.getFilter() != null) {
-                    jgen.writeObjectField("filter", facets.getFilter());
+                    jgen.writePOJOProperty("filter", facets.getFilter());
                 }
                 if (facets.getSubSearch() != null) {
-                    jgen.writeObjectField("subSearch", facets.getSubSearch());
+                    jgen.writePOJOProperty("subSearch", facets.getSubSearch());
                 }
                 jgen.writeEndObject();
             } else {
                 if (facets.size() == 1) {
-                    jgen.writeObject(facets.iterator().next());
+                    jgen.writePOJO(facets.iterator().next());
                 } else {
                     jgen.writeStartArray();
                     for (RelationFacet facet : facets.getFacets()) {
-                        jgen.writeObject(facet);
+                        jgen.writePOJO(facet);
                     }
                     jgen.writeEndArray();
                 }
             }
         }
     }
-    public static class Deserializer extends JsonDeserializer<RelationFacetList> {
+    public static class Deserializer extends ValueDeserializer<RelationFacetList> {
 
         @Override
-        public RelationFacetList deserialize(JsonParser jp, DeserializationContext ctxt) throws IOException {
-            if(jp.getParsingContext().inObject()) {
+        public RelationFacetList deserialize(JsonParser jp, DeserializationContext ctxt) {
+            if(jp.streamReadContext().inObject()) {
                 JsonNode jsonNode = jp.readValueAsTree();
                 JsonNode m = jsonNode.get("value");
                 if (m == null) {
                     List<RelationFacet> facets = new ArrayList<>();
-                    RelationFacet facet = jp.getCodec().readValue(jsonNode.traverse(jp.getCodec()), RelationFacet.class);
+                    RelationFacet facet = ParserUtil.treeToValue(jp, jsonNode, RelationFacet.class);
                     facets.add(facet);
                     return new RelationFacetList(facets);
                 } else {
@@ -74,32 +81,31 @@ public class RelationFacetListJson {
                     if (m.isArray()) {
                         ArrayNode array = (ArrayNode) m;
                         for (JsonNode facetNode : array) {
-                            RelationFacet f = jp.getCodec().readValue(facetNode.traverse(jp.getCodec()), RelationFacet.class);
+                            RelationFacet f = ParserUtil.treeToValue(jp, facetNode, RelationFacet.class);
                             facets.add(f);
                         }
                     } else {
                         JsonNode facetNode = m;
-                        RelationFacet f = jp.getCodec().readValue(facetNode.traverse(jp.getCodec()), RelationFacet.class);
+                        RelationFacet f = ParserUtil.treeToValue(jp, facetNode, RelationFacet.class);
                         facets.add(f);
                     }
                     RelationFacetList result = new RelationFacetList(facets);
                     JsonNode filter = jsonNode.get("filter");
                     if (filter != null) {
-                        result.setFilter(jp.getCodec().readValue(filter.traverse(jp.getCodec()), MediaSearch.class));
+                        result.setFilter(ParserUtil.treeToValue(jp, filter, MediaSearch.class));
                     }
                     JsonNode subSearch = jsonNode.get("subSearch");
                     if (subSearch != null) {
-                        RelationSearch object = jp.getCodec().readValue(subSearch.traverse(jp.getCodec()), RelationSearch.class);
+                        RelationSearch object = ParserUtil.treeToValue(jp, subSearch, RelationSearch.class);
                         result.setSubSearch(object);
                     }
 
                     return result;
 
                 }
-            } else if(jp.getParsingContext().inArray()) {
+            } else if(jp.streamReadContext().inArray()) {
                 List<RelationFacet> list = new ArrayList<>();
-                jp.clearCurrentToken();
-                Iterator<RelationFacet> i = jp.readValuesAs(RelationFacet.class);
+                Iterator<RelationFacet> i = ParserUtil.readArrayValues(jp, RelationFacet.class);
                 while(i.hasNext()) {
                     list.add(i.next());
                 }

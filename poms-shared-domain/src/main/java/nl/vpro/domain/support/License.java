@@ -2,7 +2,8 @@ package nl.vpro.domain.support;
 
 import lombok.*;
 
-import java.io.*;
+import java.io.Serial;
+import java.io.Serializable;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.net.URI;
@@ -12,15 +13,14 @@ import jakarta.persistence.*;
 import jakarta.xml.bind.annotation.*;
 
 import org.checkerframework.checker.nullness.qual.*;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueSerializer;
 import org.checkerframework.checker.nullness.qual.NonNull;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 import nl.vpro.domain.Xmlns;
 import nl.vpro.i18n.Displayable;
@@ -251,10 +251,10 @@ public class License implements Displayable, Serializable { // Not an enum, beca
         return display;
     }
 
-    static class Serializer extends JsonSerializer<License> {
+    static class Serializer extends ValueSerializer<License> {
 
         @Override
-        public void serialize(License license, JsonGenerator jsonGenerator, SerializerProvider serializerProvider) throws IOException, JsonProcessingException {
+        public void serialize(License license, JsonGenerator jsonGenerator, SerializationContext serializerProvider) {
             jsonGenerator.writeString(license.getId());
         }
     }

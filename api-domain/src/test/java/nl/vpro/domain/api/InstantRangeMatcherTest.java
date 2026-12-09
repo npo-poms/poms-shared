@@ -12,8 +12,8 @@ import java.time.temporal.ChronoUnit;
 import org.junit.jupiter.api.Test;
 
 import nl.vpro.domain.media.Schedule;
-import nl.vpro.jackson2.Jackson2Mapper;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.jackson3.Jackson3Mapper;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -78,7 +78,7 @@ class InstantRangeMatcherTest extends RangeMatcherTest<Instant, DateRangeMatcher
             .begin(LocalDateTime.of(2017, 6, 24, 18, 0).atZone(Schedule.ZONE_ID).toInstant())
             .end(LocalDateTime.of(2017, 7, 24, 18, 0).atZone(Schedule.ZONE_ID).toInstant())
             .build();
-        Jackson2TestUtil.roundTripAndSimilar(rangeMatcher, """
+        Jackson3TestUtil.roundTripAndSimilar(rangeMatcher, """
             {
               "begin" : 1498320000000,
               "end" : 1500912000000
@@ -89,7 +89,7 @@ class InstantRangeMatcherTest extends RangeMatcherTest<Instant, DateRangeMatcher
     @Test
     void jsonNatty() throws Exception {
         Instant now = Instant.now();
-        DateRangeMatcher in = Jackson2Mapper.getInstance().readValue(new StringReader("""
+        DateRangeMatcher in = Jackson3Mapper.getInstance().mapper().readValue(new StringReader("""
             {
               "begin" : "now"
             }"""), DateRangeMatcher.class);

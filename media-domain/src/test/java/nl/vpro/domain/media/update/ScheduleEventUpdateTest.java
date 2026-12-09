@@ -10,11 +10,9 @@ import jakarta.validation.groups.Default;
 
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-
 import nl.vpro.domain.media.*;
-import nl.vpro.jackson2.Jackson2Mapper;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.jackson3.Jackson3Mapper;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 
 import static java.time.LocalDateTime.of;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -23,7 +21,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 final class ScheduleEventUpdateTest {
 
     /**
-     * We explicitly annotated {@link Channel} with {@link nl.vpro.jackson2.BackwardsCompatibleJsonEnum}, causing that the XmlEnumValue is not used.
+     * We explicitly annotated {@link Channel} with {@link nl.vpro.jackson3.BackwardsCompatibleJsonEnum}, causing that the XmlEnumValue is not used.
      * <p>
      * We could consider changing this, but for now it is like this.
      */
@@ -38,7 +36,7 @@ final class ScheduleEventUpdateTest {
             .title(TitleUpdate.main("test"))
             .build();
 
-        Jackson2TestUtil.roundTripAndSimilar(e, """
+        Jackson3TestUtil.roundTripAndSimilar(e, """
             {
                     "channel" : "_10TB",
                     "start" : 1503928260000,
@@ -72,8 +70,8 @@ final class ScheduleEventUpdateTest {
     /**
      */
     @Test
-    void parseIso() throws JsonProcessingException {
-        ScheduleEventUpdate scheduleEventUpdate = Jackson2Mapper.getStrictInstance().readValue("""
+    void parseIso() {
+        ScheduleEventUpdate scheduleEventUpdate = Jackson3Mapper.getStrictInstance().mapper().readValue("""
             {
                   "channel" : "_10TB",
                   "start" : "2023-06-05T10:30:00+02:00",
@@ -94,8 +92,8 @@ final class ScheduleEventUpdateTest {
     /**
      */
     @Test
-    void parseMillis() throws JsonProcessingException {
-        ScheduleEventUpdate scheduleEventUpdate = Jackson2Mapper.getStrictInstance().readValue("""
+    void parseMillis() {
+        ScheduleEventUpdate scheduleEventUpdate = Jackson3Mapper.getStrictInstance().mapper().readValue("""
            {
                     "channel" : "_10TB",
                     "start" : 1503928260000,

@@ -4,7 +4,7 @@ import java.time.Duration;
 
 import org.junit.jupiter.api.Test;
 
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 
 /**
  * @author r.jansen
@@ -25,7 +25,7 @@ class PlayerDomainSerializeTest {
     @Test
     void requestJson() {
 
-        Jackson2TestUtil.roundTripAndSimilarAndEquals(playerRequest,
+        Jackson3TestUtil.roundTripAndSimilarAndEquals(playerRequest,
             """
                 {
                   "mid" : "MID",
@@ -47,7 +47,7 @@ class PlayerDomainSerializeTest {
             .embedUrl("https://start-player.npo.nl/embed/b8a1458f-2ece-488f-8178-c0511dec39a8")
             .embedCode("<script>var urlForIframe = \"https://player.npo.nl/embed/b8a1458f-2ece-488f-8178-c0511dec39a8\"; var elementId = \"player-KN_1688939\"; var mediaId = \"KN_1688939\";</script><script src=\"https://start-player.npo.nl//js/embed.js\"></script>")
             .build();
-        Jackson2TestUtil.roundTripAndSimilarAndEquals(playerResponse,
+        Jackson3TestUtil.roundTripAndSimilarAndEquals(playerResponse,
             """
                 {
                   "mid" : "eenmid",

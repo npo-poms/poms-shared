@@ -8,11 +8,11 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.xml.bind.annotation.*;
 
 
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 import nl.vpro.domain.page.Association;
-import nl.vpro.jackson2.IterableWrapperJson;
+import nl.vpro.jackson3.IterableWrapperJson;
 import nl.vpro.util.IterableWrapper;
 
 /**

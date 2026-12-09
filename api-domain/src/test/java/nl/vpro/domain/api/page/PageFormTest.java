@@ -13,18 +13,18 @@ import org.junit.jupiter.api.Test;
 import org.xmlunit.builder.DiffBuilder;
 import org.xmlunit.diff.Diff;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.DeserializationFeature;
 
 import nl.vpro.api.util.ApiMappings;
 import nl.vpro.domain.Xmlns;
 import nl.vpro.domain.api.*;
 import nl.vpro.domain.media.Schedule;
 import nl.vpro.domain.page.LinkType;
-import nl.vpro.jackson2.Jackson2Mapper;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.jackson3.Jackson3Mapper;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
-import static nl.vpro.test.util.jackson2.Jackson2TestUtil.assertThatJson;
+import static nl.vpro.test.util.jackson3.Jackson3TestUtil.assertThatJson;
 import static nl.vpro.test.util.jaxb.JAXBTestUtil.assertThatXml;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -50,7 +50,7 @@ final class PageFormTest {
 
         PageFormBuilder builder = PageFormBuilder.form().sectionFacet().addPortals("WETENSCHAP24");
         StringWriter writer = new StringWriter();
-        Jackson2Mapper.getInstance().writeValue(writer, builder.build());
+        Jackson3Mapper.getInstance().mapper().writeValue(writer, builder.build());
         assertThatJson(writer.toString())
             .isSimilarTo("{\"searches\":{\"portals\":\"WETENSCHAP24\"},\"facets\":{\"sections\":{\"sort\":\"COUNT_DESC\",\"max\":24}}}");
     }
@@ -62,7 +62,7 @@ final class PageFormTest {
             .addSortField("lastModified", Order.DESC)
             .sortDate(null, LocalDateTime.of(2017, 6, 12, 15, 0).atZone(Schedule.ZONE_ID).toInstant());
         StringWriter writer = new StringWriter();
-        Jackson2Mapper.getInstance().writeValue(writer, builder.build());
+        Jackson3Mapper.getInstance().mapper().writeValue(writer, builder.build());
         log.info(writer.toString());
         assertThatJson(writer.toString())
             .isEqualTo("{\"searches\":{\"sortDates\":[{\"end\":1497272400000,\"inclusiveEnd\":false}]},\"sort\":{\"lastModified\":\"DESC\"}}");
@@ -107,7 +107,7 @@ final class PageFormTest {
                 }
             }""";
 
-        PageForm form  = Jackson2Mapper.getInstance().readValue(new StringReader(string), PageForm.class);
+        PageForm form  = Jackson3Mapper.getInstance().mapper().readValue(new StringReader(string), PageForm.class);
 
         assertThat(form.getSearches().getSortDates().asList()).hasSize(1);
     }
@@ -124,7 +124,7 @@ final class PageFormTest {
                 }
             }""";
 
-        PageForm form = Jackson2Mapper.getInstance().readValue(new StringReader(string), PageForm.class);
+        PageForm form = Jackson3Mapper.getInstance().mapper().readValue(new StringReader(string), PageForm.class);
 
         assertThat(form.getFacets().getSections().getSort()).isEqualTo(FacetOrder.COUNT_DESC);
     }
@@ -143,7 +143,7 @@ final class PageFormTest {
                 }
             }
             """;
-        PageForm form = Jackson2Mapper.getInstance().readValue(new StringReader(json), PageForm.class);
+        PageForm form = Jackson3Mapper.getInstance().mapper().readValue(new StringReader(json), PageForm.class);
 
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         JAXB.marshal(form, out);
@@ -172,7 +172,7 @@ final class PageFormTest {
     @Test
     void toXmlValidated() throws IOException, JAXBException {
         String json = "{\"searches\":{\"types\":[\"PLAYER\"]},\"sort\":{\"sortDate\":\"DESC\"},\"facets\":{\"keywords\":{\"threshold\":0,\"sort\":\"COUNT_DESC\",\"offset\":0,\"max\":24},\"genres\":{\"threshold\":0,\"sort\":\"COUNT_DESC\",\"offset\":0,\"max\":24},\"sections\":{\"threshold\":0,\"sort\":\"COUNT_DESC\",\"offset\":0,\"max\":24}},\"mediaForm\":{\"facets\":{\"avTypes\":{\"threshold\":0,\"sort\":\"COUNT_DESC\",\"offset\":0,\"max\":24}},\"highlight\":false},\"highlight\":false}";
-        PageForm form = Jackson2Mapper.getInstance().readValue(new StringReader(json), PageForm.class);
+        PageForm form = Jackson3Mapper.getInstance().mapper().readValue(new StringReader(json), PageForm.class);
 
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         JAXB.marshal(form, out);
@@ -186,7 +186,7 @@ final class PageFormTest {
         PageForm form = PageFormBuilder.form().referrals(AssociationSearch.of(LinkType.TOP_STORY)).build();
         String json = "{\"searches\":{\"referrals\":{\"types\":\"TOP_STORY\"}}}";
 
-        PageForm rounded = Jackson2TestUtil.roundTripAndSimilar(form, json);
+        PageForm rounded = Jackson3TestUtil.roundTripAndSimilar(form, json);
 
         assertThat(rounded.getSearches().getReferrals().asList().getFirst().getTypes().asList().getFirst().getValue()).isEqualTo("TOP_STORY");
     }
@@ -197,7 +197,7 @@ final class PageFormTest {
         PageForm form = PageFormBuilder.form().referrals(AssociationSearch.of(LinkType.TOP_STORY, Match.SHOULD)).build();
         String json = "{\"searches\":{\"referrals\":{\"match\":\"SHOULD\",\"types\":\"TOP_STORY\"}}}";
 
-        PageForm rounded = Jackson2TestUtil.roundTripAndSimilar(form, json);
+        PageForm rounded = Jackson3TestUtil.roundTripAndSimilar(form, json);
 
         assertThat(rounded.getSearches().getReferrals().asList().getFirst().getTypes().asList().getFirst().getValue()).isEqualTo("TOP_STORY");
     }
@@ -229,7 +229,7 @@ final class PageFormTest {
         PageForm form = PageFormBuilder.form().links(AssociationSearch.of(LinkType.TOP_STORY)).highlight(true).build();
         String json = "{\"searches\":{\"links\":{\"types\":\"TOP_STORY\"}},  \"highlight\" : true}";
 
-        PageForm rounded = Jackson2TestUtil.roundTripAndSimilar(form, json);
+        PageForm rounded = Jackson3TestUtil.roundTripAndSimilar(form, json);
 
         assertThat(rounded.getSearches().getLinks().asList().getFirst().getTypes().asList().getFirst().getValue()).isEqualTo("TOP_STORY");
     }
@@ -238,9 +238,10 @@ final class PageFormTest {
 
     @Test
     void unmarshal() throws IOException {
-        Jackson2Mapper.getInstance().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, true);
-        PageForm form = Jackson2Mapper.getInstance().readValue(getClass().getResourceAsStream("/NPA-281.json"), PageForm.class);
-        Jackson2Mapper.getInstance().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        PageForm form = Jackson3Mapper.getInstance().readerFor(PageForm.class)
+            .with(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+            .readValue(getClass().getResourceAsStream("/NPA-281.json"));
+        Jackson3Mapper.getInstance();
     }
 
 

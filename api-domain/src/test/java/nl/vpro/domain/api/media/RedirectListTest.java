@@ -6,7 +6,7 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -32,7 +32,7 @@ class RedirectListTest {
 
     @Test
     void json() {
-        RedirectList rounded = Jackson2TestUtil.roundTripAndSimilarAndEquals(instance,
+        RedirectList rounded = Jackson3TestUtil.roundTripAndSimilarAndEquals(instance,
             """
                 {
                   "lastUpdate" : "1970-01-01T01:00:00+01:00",

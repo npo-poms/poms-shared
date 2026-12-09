@@ -17,20 +17,18 @@ import jakarta.xml.bind.JAXB;
 import org.junit.jupiter.api.Test;
 import org.meeuw.theories.BasicObjectTheory;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-
 import nl.vpro.domain.api.*;
 import nl.vpro.domain.media.Channel;
 import nl.vpro.domain.media.Schedule;
 import nl.vpro.domain.media.support.Tag;
 import nl.vpro.domain.media.support.TextualType;
-import nl.vpro.jackson2.Jackson2Mapper;
+import nl.vpro.jackson3.Jackson3Mapper;
 import nl.vpro.logging.LoggerOutputStream;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 import nl.vpro.util.Version;
 
-import static nl.vpro.test.util.jackson2.Jackson2TestUtil.assertThatJson;
+import static nl.vpro.test.util.jackson3.Jackson3TestUtil.assertThatJson;
 import static nl.vpro.test.util.jaxb.JAXBTestUtil.roundTripAndSimilar;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
@@ -74,7 +72,7 @@ class MediaFormTest implements BasicObjectTheory<MediaForm> {
         list.add(TitleSortOrder.builder().textualType(TextualType.LEXICO).build());
         in.setHighlight(true);
         in.setSortFields(list);
-        MediaForm result = Jackson2TestUtil.roundTripAndSimilarAndEquals(in, """
+        MediaForm result = Jackson3TestUtil.roundTripAndSimilarAndEquals(in, """
             {
               "sort" : [ {
                 "order" : "DESC",
@@ -102,7 +100,7 @@ class MediaFormTest implements BasicObjectTheory<MediaForm> {
         list.put(MediaSortField.creationDate, Order.DESC);
         in.setHighlight(true);
         in.setSortFields(list);
-        MediaForm result = Jackson2TestUtil.roundTripAndSimilarAndEquals(in, """
+        MediaForm result = Jackson3TestUtil.roundTripAndSimilarAndEquals(in, """
             {
               "sort" : {
                 "sortDate" : "DESC",
@@ -126,7 +124,7 @@ class MediaFormTest implements BasicObjectTheory<MediaForm> {
               }
             }
             """;
-        MediaForm form = Jackson2Mapper.getInstance().readValue(new StringReader(example), MediaForm.class);
+        MediaForm form = Jackson3Mapper.getInstance().mapper().readValue(new StringReader(example), MediaForm.class);
         assertThat(form.getSortFields()).isEmpty();
     }
 
@@ -226,7 +224,7 @@ class MediaFormTest implements BasicObjectTheory<MediaForm> {
 
                 }
             }""";
-        MediaForm form = Jackson2Mapper.getInstance().readValue(tagForm, MediaForm.class);
+        MediaForm form = Jackson3Mapper.getInstance().mapper().readValue(tagForm, MediaForm.class);
         assertThat(form.getSearches().getTags().get(0).getValue()).isEqualTo("Lief*");
         assertThat(form.getSearches().getTags().get(0).getMatch()).isEqualTo(Match.SHOULD);
         assertThat(form.getSearches().getTags().get(0).getMatchType().getName()).isEqualTo(StandardMatchType.WILDCARD.getName());
@@ -289,7 +287,7 @@ class MediaFormTest implements BasicObjectTheory<MediaForm> {
                 </api:searches>
             </api:mediaForm>""");
 
-        Jackson2TestUtil.roundTripAndSimilar(form, """
+        Jackson3TestUtil.roundTripAndSimilar(form, """
             {
               "searches" : {
                 "text" : {
@@ -317,7 +315,7 @@ class MediaFormTest implements BasicObjectTheory<MediaForm> {
                 </api:searches>
             </api:mediaForm>""");
 
-        Jackson2TestUtil.roundTripAndSimilar(form, """
+        Jackson3TestUtil.roundTripAndSimilar(form, """
             {
               "searches" : {
                 "text" : {
@@ -346,7 +344,7 @@ class MediaFormTest implements BasicObjectTheory<MediaForm> {
                 </api:searches>
             </api:mediaForm>""");
 
-        Jackson2TestUtil.roundTripAndSimilar(form, """
+        Jackson3TestUtil.roundTripAndSimilar(form, """
             {
               "searches" : {
                 "titles" : [ {
@@ -366,7 +364,7 @@ class MediaFormTest implements BasicObjectTheory<MediaForm> {
             .fuzzyText("wie is de mol")
             .build();
 
-        Jackson2Mapper.getPrettyInstance().writeValue(LoggerOutputStream.info(log), form);
+        Jackson3Mapper.getPrettyInstance().mapper().writeValue(LoggerOutputStream.info(log), form);
     }
 
     private static final String LUNATIC_BACKWARD_COMPATIBLE = """
@@ -447,7 +445,7 @@ class MediaFormTest implements BasicObjectTheory<MediaForm> {
             }
             """;
 
-        MediaForm fromJson = Jackson2Mapper.getStrictInstance().readerFor(MediaForm.class).readValue(new StringReader(json));
+        MediaForm fromJson = Jackson3Mapper.getStrictInstance().readerFor(MediaForm.class).readValue(new StringReader(json));
         roundTripAndSimilar(fromJson, """
             <api:mediaForm xmlns:pages="urn:vpro:pages:2013" xmlns:api="urn:vpro:api:2013" xmlns:media="urn:vpro:media:2009">
                 <api:searches>
@@ -498,7 +496,7 @@ class MediaFormTest implements BasicObjectTheory<MediaForm> {
 
     @Test
     void withTitleFacet() throws IOException {
-        MediaForm form = Jackson2Mapper.getInstance().readValue("""
+        MediaForm form = Jackson3Mapper.getInstance().mapper().readValue("""
             {
                 "facets": {
                     "titles": [
@@ -545,7 +543,7 @@ class MediaFormTest implements BasicObjectTheory<MediaForm> {
     @Test
     void facetBroadcasters() {
         MediaForm builder = MediaForm.builder().broadcasterFacet(new MediaFacet()).build();
-        Jackson2TestUtil.roundTripAndSimilar(builder, """
+        Jackson3TestUtil.roundTripAndSimilar(builder, """
             {
               "facets" : {
                 "broadcasters" : {
@@ -560,8 +558,8 @@ class MediaFormTest implements BasicObjectTheory<MediaForm> {
     void withEverythingJson() throws IOException {
         try (LoggerOutputStream out = LoggerOutputStream.info(log)) {
             out.setMax(30);
-            assertThatCode(() -> Jackson2Mapper.getPrettyInstance()
-                .writeValue(out, MediaForm.builder().withEverything().build())).doesNotThrowAnyException();
+            assertThatCode(() -> Jackson3Mapper.getPrettyInstance()
+                .mapper().writeValue(out, MediaForm.builder().withEverything().build())).doesNotThrowAnyException();
 
         }
     }
@@ -588,10 +586,10 @@ class MediaFormTest implements BasicObjectTheory<MediaForm> {
               }
             }""";
 
-        MediaForm form = Jackson2Mapper.getLenientInstance().readValue(sortBackwards, MediaForm.class);
+        MediaForm form = Jackson3Mapper.getLenientInstance().mapper().readValue(sortBackwards, MediaForm.class);
         assertThat(form.getSortFields()).containsExactly(MediaSortOrder.desc(MediaSortField.sortDate));
 
-        Jackson2TestUtil.roundTripAndSimilar(MediaForm.builder().sortOrder(MediaSortOrder.desc(MediaSortField.sortDate)).build(), """
+        Jackson3TestUtil.roundTripAndSimilar(MediaForm.builder().sortOrder(MediaSortOrder.desc(MediaSortField.sortDate)).build(), """
             {
               "sort" : {
                 "sortDate" : "DESC"
@@ -601,7 +599,7 @@ class MediaFormTest implements BasicObjectTheory<MediaForm> {
 
 
     @Test
-    void listAsSingural() throws JsonProcessingException {
+    void listAsSingural() {
         String example = "{\n" +
             "  \"searches\" : {\n" +
             "    \"descendantOf\": {\n" +
@@ -611,7 +609,7 @@ class MediaFormTest implements BasicObjectTheory<MediaForm> {
             "    }\n" +
             "  }\n" +
             "}";
-        MediaForm form = Jackson2Mapper.getLenientInstance().readValue(example, MediaForm.class);
+        MediaForm form = Jackson3Mapper.getLenientInstance().mapper().readValue(example, MediaForm.class);
         assertThat(form.getSearches().getDescendantOf().getMatch()).isEqualTo(Match.MUST);
         assertThat(form.getSearches().getDescendantOf().get(0).getMatch()).isEqualTo(Match.MUST);
         log.info("{}", form);
@@ -637,7 +635,7 @@ class MediaFormTest implements BasicObjectTheory<MediaForm> {
             .locations(new TextMatcherList(Match.MUST, TextMatcher.must("https://radiobox2.*", StandardMatchType.WILDCARD)))
             .build();
         form.setSearches(search);
-        Jackson2TestUtil.roundTripAndSimilar(form, """
+        Jackson3TestUtil.roundTripAndSimilar(form, """
             {
               "searches" : {
                 "locations" : {
@@ -657,7 +655,7 @@ class MediaFormTest implements BasicObjectTheory<MediaForm> {
             .types(new TextMatcherList(Match.MUST, TextMatcher.should("BROADCAST"), TextMatcher.should("CLIP")))
             .build();
         form.setSearches(search);
-        Jackson2TestUtil.roundTripAndSimilar(form, """
+        Jackson3TestUtil.roundTripAndSimilar(form, """
             {
                  "searches" : {
                    "types" : [ {

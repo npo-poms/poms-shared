@@ -24,11 +24,9 @@ import org.junit.jupiter.api.*;
 import org.meeuw.theories.BasicObjectTheory;
 import org.postgresql.core.Utils;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-
 import nl.vpro.domain.media.support.OwnerType;
-import nl.vpro.jackson2.Jackson2Mapper;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.jackson3.Jackson3Mapper;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.validation.PomsValidatorGroup;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
@@ -187,15 +185,15 @@ class LocationTest implements BasicObjectTheory<Location> {
               "platform" : "INTERNETVOD"
             } ]""";
 
-        Location[] locations = Jackson2Mapper.getInstance().readValue(json, Location[].class);
-        Jackson2TestUtil.roundTripAndSimilar(locations, json);
+        Location[] locations = Jackson3Mapper.getInstance().mapper().readValue(json, Location[].class);
+        Jackson3TestUtil.roundTripAndSimilar(locations, json);
 
         assertThat(locations[0].getDuration().toMillis()).isEqualTo(30000L);
     }
 
 
     @Test
-    void toJson() throws JsonProcessingException {
+    void toJson() {
         Location loc = JAXB.unmarshal(new StringReader("""
             <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
             <location xmlns:shared="urn:vpro:shared:2009" xmlns:ns3="urn:vpro:media:2009" owner="BROADCASTER" creationDate="2015-03-06T20:22:04.051+01:00" lastModified="2015-03-06T20:22:04.457+01:00" urn="urn:vpro:media:location:52286162" workflow="PUBLISHED">
@@ -206,7 +204,7 @@ class LocationTest implements BasicObjectTheory<Location> {
                 </ns3:avAttributes>
                 <ns3:duration>PT30.000S</ns3:duration>
             </location>"""), Location.class);
-        Jackson2TestUtil.assertThatJson(loc).isSimilarTo("""
+        Jackson3TestUtil.assertThatJson(loc).isSimilarTo("""
             {
               "programUrl" : "http://adaptive.npostreaming.nl/u/npo/promo/2P0803MO_PODIUMWI/2P0803MO_PODIUMWI.ism",
               "avAttributes" : {

@@ -1,11 +1,16 @@
 package nl.vpro.domain.api.jackson;
 
-import java.io.IOException;
 import java.util.*;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.*;
+import tools.jackson.core.JsonGenerator;
+
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.ValueSerializer;
+
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
 
 import nl.vpro.domain.api.*;
 
@@ -20,24 +25,24 @@ public class DateRangeMatcherListJson {
 
     private DateRangeMatcherListJson() {}
 
-    public static class Serializer extends JsonSerializer<DateRangeMatcherList> {
+    public static class Serializer extends ValueSerializer<DateRangeMatcherList> {
         @Override
-        public void serialize(DateRangeMatcherList value, JsonGenerator jgen, SerializerProvider provider) throws IOException {
+        public void serialize(DateRangeMatcherList value, JsonGenerator jgen, SerializationContext provider) {
             if (value.getMatch() != MatcherList.DEFAULT_MATCH) {
                 jgen.writeStartObject();
-                jgen.writeArrayFieldStart(VALUE);
+                jgen.writeArrayPropertyStart(VALUE);
                 for (DateRangeMatcher matcher : value.asList()) {
-                    jgen.writeObject(matcher);
+                    jgen.writePOJO(matcher);
                 }
                 jgen.writeEndArray();
                 if (value.getMatch() != null) {
-                    jgen.writeStringField(MATCH, value.getMatch().name());
+                    jgen.writeStringProperty(MATCH, value.getMatch().name());
                 }
                 jgen.writeEndObject();
             } else {
                 jgen.writeStartArray();
                 for (DateRangeMatcher matcher : value.asList()) {
-                    jgen.writeObject(matcher);
+                    jgen.writePOJO(matcher);
                 }
                 jgen.writeEndArray();
 
@@ -45,29 +50,28 @@ public class DateRangeMatcherListJson {
         }
     }
 
-    public static class Deserializer extends JsonDeserializer<DateRangeMatcherList> {
+    public static class Deserializer extends ValueDeserializer<DateRangeMatcherList> {
 
         @Override
-        public DateRangeMatcherList deserialize(JsonParser jp, DeserializationContext ctxt) throws IOException {
-            if (jp.getParsingContext().inObject()) {
+        public DateRangeMatcherList deserialize(JsonParser jp, DeserializationContext ctxt) {
+            if (jp.streamReadContext().inObject()) {
                 JsonNode jsonNode = jp.readValueAsTree();
                 JsonNode m = jsonNode.get(MATCH);
-                Match match = m == null ? Match.MUST : Match.valueOf(m.asText().toUpperCase());
+                Match match = m == null ? Match.MUST : Match.valueOf(m.asString().toUpperCase());
 
                 List<DateRangeMatcher> list = new ArrayList<>();
                 if (jsonNode.has(VALUE)) {
                     for (JsonNode child : jsonNode.get(VALUE)) {
-                        DateRangeMatcher dm = jp.getCodec().readValue(child.traverse(), DateRangeMatcher.class);
+                        DateRangeMatcher dm = ParserUtil.treeToValue(jp, child, DateRangeMatcher.class);
                         list.add(dm);
                     }
                 } else {
-                    list.add(jp.getCodec().readValue(jsonNode.traverse(), DateRangeMatcher.class));
+                    list.add(ParserUtil.treeToValue(jp, jsonNode, DateRangeMatcher.class));
                 }
                 return new DateRangeMatcherList(list, match);
-            } else if (jp.getParsingContext().inArray()) {
+            } else if (jp.streamReadContext().inArray()) {
                 List<DateRangeMatcher> list = new ArrayList<>();
-                jp.clearCurrentToken();
-                Iterator<DateRangeMatcher> i = jp.readValuesAs(DateRangeMatcher.class);
+                Iterator<DateRangeMatcher> i = ParserUtil.readArrayValues(jp, DateRangeMatcher.class);
                 while (i.hasNext()) {
                     list.add(i.next());
                 }

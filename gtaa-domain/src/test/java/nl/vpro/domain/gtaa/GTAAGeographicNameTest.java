@@ -6,7 +6,7 @@ import java.util.Arrays;
 
 import org.junit.jupiter.api.Test;
 
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 import nl.vpro.util.BindingUtils;
 
@@ -38,7 +38,7 @@ class GTAAGeographicNameTest {
     @Test
     void json() {
 
-        Jackson2TestUtil.roundTripAndSimilarAndEquals(geoName, """
+        Jackson3TestUtil.roundTripAndSimilarAndEquals(geoName, """
             {
               "objectType" : "geographicname",
               "name" : "Amsterdam",

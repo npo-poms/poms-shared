@@ -7,14 +7,14 @@ import java.util.Collections;
 import java.util.Map;
 
 import org.checkerframework.checker.nullness.qual.Nullable;
+import tools.jackson.core.JacksonException;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.google.common.annotations.Beta;
 
-import nl.vpro.jackson2.Jackson2Mapper;
+import nl.vpro.jackson3.Jackson3Mapper;
 
 /**
  * A {@link Picture} that also is {@link ImageMetadata}, so represents all available metadata for the image, and also
@@ -60,13 +60,13 @@ public class PictureMetadata extends MetadataWrapper implements Picture, ImageMe
         return wrapped.getAreaOfInterest();
     }
 
-    private static final ObjectMapper MAPPER = Jackson2Mapper.getInstance();
+    private static final ObjectMapper MAPPER = Jackson3Mapper.getInstance().mapper();
 
     @Override
     public String toString() {
         try {
             return MAPPER.writeValueAsString(this);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return super.toString();
         }
     }

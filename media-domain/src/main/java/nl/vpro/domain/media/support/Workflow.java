@@ -15,14 +15,14 @@ import jakarta.xml.bind.annotation.*;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
 
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 import nl.vpro.domain.Xmlns;
 import nl.vpro.domain.media.MediaObject;
 import nl.vpro.domain.media.TrackableObject;
 import nl.vpro.i18n.Displayable;
-import nl.vpro.jackson2.BackwardsCompatibleJsonEnum;
+import nl.vpro.jackson3.BackwardsCompatibleJsonEnum;
 import nl.vpro.util.XmlValued;
 
 import static java.util.Collections.unmodifiableSet;

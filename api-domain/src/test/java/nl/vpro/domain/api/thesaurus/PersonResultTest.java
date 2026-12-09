@@ -6,7 +6,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import nl.vpro.domain.gtaa.GTAAPerson;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
 /**
@@ -35,7 +35,7 @@ class PersonResultTest {
     @Test
     void toJson() {
 
-        Jackson2TestUtil.roundTripAndSimilarAndEquals(result, """
+        Jackson3TestUtil.roundTripAndSimilarAndEquals(result, """
             {
               "totalQualifier" : "MISSING",
               "offset" : 0,

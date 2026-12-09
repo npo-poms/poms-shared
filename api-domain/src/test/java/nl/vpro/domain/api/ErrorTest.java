@@ -12,9 +12,9 @@ import nl.vpro.domain.constraint.Constraints;
 import nl.vpro.domain.constraint.media.And;
 import nl.vpro.domain.media.Program;
 import nl.vpro.i18n.Locales;
-import nl.vpro.jackson2.Jackson2Mapper;
+import nl.vpro.jackson3.Jackson3Mapper;
 
-import static nl.vpro.test.util.jackson2.Jackson2TestUtil.assertThatJson;
+import static nl.vpro.test.util.jackson3.Jackson3TestUtil.assertThatJson;
 import static nl.vpro.test.util.jaxb.JAXBTestUtil.assertThatXml;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -27,7 +27,7 @@ class ErrorTest {
 
     @Test
     void json() throws IOException {
-        assertEquals("{\"status\":404,\"message\":\"bla\"}", Jackson2Mapper.getInstance().writeValueAsString(new Error(404, "bla")));
+        assertEquals("{\"status\":404,\"message\":\"bla\"}", Jackson3Mapper.getInstance().mapper().writeValueAsString(new Error(404, "bla")));
     }
 
     @Test

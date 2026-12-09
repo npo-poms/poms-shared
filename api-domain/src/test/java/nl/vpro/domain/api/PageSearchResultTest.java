@@ -13,8 +13,8 @@ import nl.vpro.domain.api.page.PageFacetsResult;
 import nl.vpro.domain.api.page.PageSearchResult;
 import nl.vpro.domain.media.MediaTestDataBuilder;
 import nl.vpro.domain.page.*;
-import nl.vpro.jackson2.Jackson2Mapper;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.jackson3.Jackson3Mapper;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 
 @Slf4j
 class PageSearchResultTest {
@@ -32,7 +32,7 @@ class PageSearchResultTest {
         result.setFacets(new PageFacetsResult());
         result.setMediaFacets(new MediaFacetsResult());
 
-        Jackson2TestUtil.roundTripAndSimilar(result, """
+        Jackson3TestUtil.roundTripAndSimilar(result, """
             {
                "facets" : { },
                "mediaFacets" : { },
@@ -110,7 +110,7 @@ class PageSearchResultTest {
 
     @Test
     void unMarshal() throws IOException {
-        PageSearchResult searchResultItems = Jackson2Mapper.getInstance().readValue(getClass().getResourceAsStream("/pageSearchResult.json"), PageSearchResult.class);
+        PageSearchResult searchResultItems = Jackson3Mapper.getInstance().mapper().readValue(getClass().getResourceAsStream("/pageSearchResult.json"), PageSearchResult.class);
         log.info("{}", searchResultItems);
 
     }

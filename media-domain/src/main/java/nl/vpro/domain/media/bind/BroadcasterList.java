@@ -1,9 +1,10 @@
 package nl.vpro.domain.media.bind;
 
-import java.io.IOException;
+import tools.jackson.databind.SerializationContext;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.*;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
 
 import nl.vpro.domain.bind.AbstractJsonIterable;
 import nl.vpro.domain.user.Broadcaster;
@@ -21,16 +22,16 @@ public class BroadcasterList {
     public static class Serializer extends AbstractJsonIterable.Serializer<Broadcaster> {
 
         @Override
-        protected void serializeValue(Broadcaster value, JsonGenerator jgen, SerializerProvider provider) throws IOException {
-            jgen.writeObject(value);
+        protected void serializeValue(Broadcaster value, JsonGenerator jgen, SerializationContext provider) {
+            jgen.writePOJO(value);
         }
     }
 
     public static class Deserializer extends AbstractJsonIterable.Deserializer<Broadcaster> {
 
         @Override
-        protected Broadcaster deserializeValue(JsonNode node, DeserializationContext ctxt) throws IOException {
-            return  ctxt.getParser().getCodec().treeToValue(node, Broadcaster.class);
+        protected Broadcaster deserializeValue(JsonNode node, DeserializationContext ctxt) {
+            return ctxt.readTreeAsValue(node, Broadcaster.class);
         }
     }
 }

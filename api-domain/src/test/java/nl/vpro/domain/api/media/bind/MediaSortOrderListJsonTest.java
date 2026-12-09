@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import nl.vpro.domain.api.media.MediaForm;
 import nl.vpro.domain.api.media.MediaSortField;
-import nl.vpro.jackson2.Jackson2Mapper;
+import nl.vpro.jackson3.Jackson3Mapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -34,7 +34,7 @@ class MediaSortOrderListJsonTest {
             }
             """;
 
-        MediaForm form = Jackson2Mapper.getLenientInstance().readValue(example, MediaForm.class);
+        MediaForm form = Jackson3Mapper.getLenientInstance().mapper().readValue(example, MediaForm.class);
         assertThat(form.getSortFields()).hasSize(2);
         assertThat(form.getSortFields().get(0).getField()).isEqualTo(MediaSortField.title);
     }
@@ -64,7 +64,7 @@ class MediaSortOrderListJsonTest {
             }
             """;
 
-        MediaForm form = Jackson2Mapper.getLenientInstance().readValue(example, MediaForm.class);
+        MediaForm form = Jackson3Mapper.getLenientInstance().mapper().readValue(example, MediaForm.class);
         assertThat(form.getSortFields()).hasSize(3);
         assertThat(form.getSortFields().get(0).getField()).isEqualTo(MediaSortField.title);
     }

@@ -12,7 +12,7 @@ import jakarta.xml.bind.annotation.*;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonDeserialize;
 
 import nl.vpro.domain.Child;
 import nl.vpro.domain.DomainObject;

@@ -8,10 +8,8 @@ import java.util.SortedSet;
 
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-
 import nl.vpro.domain.media.exceptions.CircularReferenceException;
-import nl.vpro.jackson2.Jackson2Mapper;
+import nl.vpro.jackson3.Jackson3Mapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -73,10 +71,10 @@ class ProgramTest {
     }
 
     @Test
-    void moveEvent() throws JsonProcessingException {
+    void moveEvent() {
         Program p = new Program();
         p.setMid("POW_05759681");
-        ScheduleEvent s = Jackson2Mapper.getLenientInstance().readValue(
+        ScheduleEvent s = Jackson3Mapper.getLenientInstance().mapper().readValue(
             """
                       {
                         "channel": "NED1",
@@ -96,7 +94,7 @@ class ProgramTest {
         Program p2 = new Program();
         p2.setMid("POW_05759681");
 
-        ScheduleEvent s2 = Jackson2Mapper.getLenientInstance().readValue(
+        ScheduleEvent s2 = Jackson3Mapper.getLenientInstance().mapper().readValue(
             """
                       {
                         "channel": "BVNT",

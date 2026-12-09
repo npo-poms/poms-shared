@@ -11,8 +11,8 @@ import nl.vpro.domain.classification.ClassificationService;
 import nl.vpro.domain.media.MediaClassificationService;
 import nl.vpro.domain.media.Schedule;
 import nl.vpro.domain.user.Broadcaster;
-import nl.vpro.jackson2.Jackson2Mapper;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.jackson3.Jackson3Mapper;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -42,7 +42,7 @@ class PageBuilderTest {
     void sortDateJson() {
         Page page = PageBuilder.page(PageType.ARTICLE).publishStart(TEST_INSTANT).build();
         String test = "{\"objectType\":\"page\",\"type\":\"ARTICLE\",\"sortDate\":1460973600000,\"publishStart\":1460973600000}";
-        Page result = Jackson2TestUtil.roundTripAndSimilar(page, test);
+        Page result = Jackson3TestUtil.roundTripAndSimilar(page, test);
         assertThat(result.getPublishStartInstant()).isEqualTo(TEST_INSTANT);
 
 
@@ -52,7 +52,7 @@ class PageBuilderTest {
     void creationDateJson() {
         Page page = PageBuilder.page(PageType.ARTICLE).creationDate(TEST_INSTANT).build();
         String test = "{\"objectType\":\"page\",\"type\":\"ARTICLE\",\"sortDate\":1460973600000,\"creationDate\":1460973600000}";
-        Page result = Jackson2TestUtil.roundTripAndSimilar(page, test);
+        Page result = Jackson3TestUtil.roundTripAndSimilar(page, test);
         assertThat(result.getCreationDate()).isEqualTo(TEST_INSTANT);
 
 
@@ -124,8 +124,8 @@ class PageBuilderTest {
     @Test
     void genresJson() throws IOException {
         Page page = PageBuilder.page(PageType.ARTICLE).url("http://www.vpro.nl").genres(classificationService.getTerm("3.0.1.1.4")).build();
-        String result = Jackson2Mapper.getInstance().writer().writeValueAsString(page);
-        Jackson2TestUtil.assertThatJson(result).isSimilarTo("{\"objectType\":\"page\",\"type\":\"ARTICLE\",\"url\":\"http://www.vpro.nl\",\"genres\":[{\"id\":\"3.0.1.1.4\",\"terms\":[\"Jeugd\",\"Sport\"],\"displayName\":\"Jeugd - Sport\"}]}");
+        String result = Jackson3Mapper.getInstance().writer().writeValueAsString(page);
+        Jackson3TestUtil.assertThatJson(result).isSimilarTo("{\"objectType\":\"page\",\"type\":\"ARTICLE\",\"url\":\"http://www.vpro.nl\",\"genres\":[{\"id\":\"3.0.1.1.4\",\"terms\":[\"Jeugd\",\"Sport\"],\"displayName\":\"Jeugd - Sport\"}]}");
     }
 
 
@@ -142,7 +142,7 @@ class PageBuilderTest {
     void lastPublishedJson() {
         Page page = PageBuilder.page(PageType.ARTICLE).lastPublished(Instant.EPOCH).build();
         String test = "{\"objectType\":\"page\",\"type\":\"ARTICLE\",\"lastPublished\":0}";
-        Page result = Jackson2TestUtil.roundTripAndSimilar(page, test);
+        Page result = Jackson3TestUtil.roundTripAndSimilar(page, test);
         assertThat(result.getLastPublished()).isEqualTo(Instant.EPOCH);
     }
 

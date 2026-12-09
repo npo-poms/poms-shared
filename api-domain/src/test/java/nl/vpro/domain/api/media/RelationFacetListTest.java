@@ -7,8 +7,8 @@ import java.util.Collections;
 import org.junit.jupiter.api.Test;
 
 import nl.vpro.domain.api.*;
-import nl.vpro.jackson2.Jackson2Mapper;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.jackson3.Jackson3Mapper;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -51,7 +51,7 @@ class RelationFacetListTest {
 
         RelationFacetList list = new RelationFacetList(Collections.singletonList(facet));
 
-        list = Jackson2TestUtil.roundTripAndSimilar(list, "{\"sort\":\"VALUE_ASC\",\"max\":24,\"name\":\"myrelation\",\"subSearch\":{\"broadcasters\":\"VPRO\"}}");
+        list = Jackson3TestUtil.roundTripAndSimilar(list, "{\"sort\":\"VALUE_ASC\",\"max\":24,\"name\":\"myrelation\",\"subSearch\":{\"broadcasters\":\"VPRO\"}}");
 
         assertThat(list.facets).hasSize(1);
         assertNotNull(list.facets.get(0).getSubSearch());
@@ -74,10 +74,10 @@ class RelationFacetListTest {
         RelationFacetList list = new RelationFacetList(Arrays.asList(facet, facet2));
 
         String expected = "[{\"threshold\":2,\"sort\":\"VALUE_ASC\",\"max\":24,\"name\":\"myrelation\",\"subSearch\":{\"broadcasters\":\"VPRO\"}},{\"sort\":\"VALUE_ASC\",\"max\":24,\"name\":\"myrelation2\",\"subSearch\":{\"broadcasters\":\"VPRO\"}}]";
-        String actual  = Jackson2Mapper.getInstance().writeValueAsString(list);
-        Jackson2TestUtil.assertThatJson(actual).isSimilarTo(expected);
+        String actual  = Jackson3Mapper.getInstance().mapper().writeValueAsString(list);
+        Jackson3TestUtil.assertThatJson(actual).isSimilarTo(expected);
 
-        list = Jackson2Mapper.getInstance().readValue(new StringReader(actual), RelationFacetList.class);
+        list = Jackson3Mapper.getInstance().mapper().readValue(new StringReader(actual), RelationFacetList.class);
 
         assertThat(list.facets).hasSize(2);
         assertNotNull(list.facets.get(0).getSubSearch());
@@ -103,10 +103,10 @@ class RelationFacetListTest {
         list.setFilter(new MediaSearch());
 
         String expected = "{\"value\":[{\"threshold\":0,\"sort\":\"VALUE_ASC\",\"max\":24,\"name\":\"myrelation\",\"subSearch\":{\"broadcasters\":\"VPRO\"}},{\"threshold\":3,\"sort\":\"VALUE_ASC\",\"max\":24,\"name\":\"myrelation2\",\"subSearch\":{\"broadcasters\":\"VPRO\"}}],\"filter\":{}}";
-        String actual = Jackson2Mapper.getInstance().writeValueAsString(list);
-        Jackson2TestUtil.assertThatJson(actual).isSimilarTo(expected);
+        String actual = Jackson3Mapper.getInstance().mapper().writeValueAsString(list);
+        Jackson3TestUtil.assertThatJson(actual).isSimilarTo(expected);
 
-        list = Jackson2Mapper.getInstance().readValue(new StringReader(actual), RelationFacetList.class);
+        list = Jackson3Mapper.getInstance().mapper().readValue(new StringReader(actual), RelationFacetList.class);
 
         assertThat(list.facets).hasSize(2);
         assertThat(list.getFilter()).isNotNull();
@@ -119,7 +119,7 @@ class RelationFacetListTest {
         String example = "{\"broadcasters\":[\"VPRO\",{\"value\":\"EO\",\"match\":\"NOT\"}]}";
         RelationSearch subSearch = new RelationSearch();
         subSearch.setBroadcasters(new TextMatcherList(new TextMatcher("VPRO"), new TextMatcher("EO", Match.NOT)));
-        RelationSearch search = Jackson2TestUtil.roundTripAndSimilarAndEquals(subSearch, example);
+        RelationSearch search = Jackson3TestUtil.roundTripAndSimilarAndEquals(subSearch, example);
     }
 
 
@@ -132,7 +132,7 @@ class RelationFacetListTest {
         RelationSearch subSearch = new RelationSearch();
         subSearch.setBroadcasters(new TextMatcherList(new TextMatcher("VPRO"), new TextMatcher("EO", Match.NOT)));
         facet.setSubSearch(subSearch);
-        RelationFacet rounded = Jackson2TestUtil.roundTripAndSimilarAndEquals(facet, example);
+        RelationFacet rounded = Jackson3TestUtil.roundTripAndSimilarAndEquals(facet, example);
     }
 
     @Test
@@ -174,10 +174,10 @@ class RelationFacetListTest {
                 } ]
               }
             }""";
-        String actual = Jackson2Mapper.getInstance().writeValueAsString(list);
-        Jackson2TestUtil.assertThatJson(actual).isSimilarTo(expected);
+        String actual = Jackson3Mapper.getInstance().mapper().writeValueAsString(list);
+        Jackson3TestUtil.assertThatJson(actual).isSimilarTo(expected);
 
-        list = Jackson2Mapper.getInstance().readValue(new StringReader(actual), RelationFacetList.class);
+        list = Jackson3Mapper.getInstance().mapper().readValue(new StringReader(actual), RelationFacetList.class);
 
         assertThat(list.facets).hasSize(1);
         assertThat(list.getFilter()).isNull();

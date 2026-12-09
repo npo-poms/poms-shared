@@ -10,8 +10,8 @@ import java.util.*;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 import com.fasterxml.jackson.annotation.*;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonPOJOBuilder;
 
 import nl.vpro.domain.image.backend.BasicBackendImageMetadata;
 import nl.vpro.jackson.Views;
@@ -52,7 +52,7 @@ public class ImageSource implements Serializable, Comparable<ImageSource> {
     }
 
     @lombok.Builder
-    private  ImageSource(
+    private ImageSource(
         java.net.URI uri,
         Type type,
         ImageFormat format,

@@ -21,7 +21,6 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.meeuw.time.TestClock;
 import org.meeuw.util.kafka.KafkaDumpReader;
 
-import com.fasterxml.jackson.core.JacksonException;
 import com.google.common.collect.Streams;
 
 import nl.npo.wonvpp.domain.CatalogEntry;
@@ -59,7 +58,7 @@ final class WonToPomsMapperTest {
 
     })
 
-    public void map(String file) throws JacksonException {
+    public void map(String file) {
 
         MediaTable table = mapper.mapToPoms(Utils.unmarshal(getClass().getResourceAsStream("/wonvpp/%s".formatted(file))));
         log.debug("{}", table);

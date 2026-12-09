@@ -2,7 +2,7 @@ package nl.vpro.domain.media.update.action;
 
 import org.junit.jupiter.api.Test;
 
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
 class MoveActionTest {
@@ -34,7 +34,7 @@ class MoveActionTest {
             .type(MoveAction.Type.REFERENCE)
             .build();
 
-        Jackson2TestUtil.roundTripAndSimilar(action,
+        Jackson3TestUtil.roundTripAndSimilar(action,
             """
                 {
                       "from" : "MID_123",

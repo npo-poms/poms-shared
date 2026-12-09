@@ -3,14 +3,14 @@ package nl.vpro.npoplayer9;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 
 class TokenRequestTest {
 
 
     @Test
     void json() {
-        TokenRequest request = Jackson2TestUtil.roundTripAndSimilar(new TokenRequest("mid_123"), """
+        TokenRequest request = Jackson3TestUtil.roundTripAndSimilar(new TokenRequest("mid_123"), """
                 {
                     "mid" : "mid_123"
                   }

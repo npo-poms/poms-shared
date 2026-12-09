@@ -16,14 +16,13 @@ import jakarta.xml.bind.JAXB;
 
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
-
-import com.fasterxml.jackson.databind.JsonMappingException;
+import tools.jackson.databind.DatabindException;
 
 import nl.vpro.domain.constraint.PredicateTestResult;
 import nl.vpro.domain.constraint.media.*;
 import nl.vpro.domain.media.*;
 import nl.vpro.domain.page.Page;
-import nl.vpro.jackson2.Jackson2Mapper;
+import nl.vpro.jackson3.Jackson3Mapper;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -125,8 +124,8 @@ final class ProfileTest {
             filter.setConstraint(new HasImageConstraint());
             ProfileDefinition<MediaObject> pd = new ProfileDefinition<>(filter);
             Profile in = new Profile("media", null, pd);
-            System.out.println(Jackson2Mapper.getInstance().writeValueAsString(in));
-        }).isInstanceOf(JsonMappingException.class);
+            System.out.println(Jackson3Mapper.getInstance().mapper().writeValueAsString(in));
+        }).isInstanceOf(DatabindException.class);
     }
 
     @Test

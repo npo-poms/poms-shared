@@ -4,7 +4,7 @@ import java.time.Duration;
 
 import org.junit.jupiter.api.Test;
 
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
 /**
@@ -24,7 +24,7 @@ class CueTest {
             .content("bla bla bla")
             .settings(CueSettings.webvtt("A:left"))
             .build();
-        Jackson2TestUtil.roundTripAndSimilar(cue, """
+        Jackson3TestUtil.roundTripAndSimilar(cue, """
             {
               "parent" : "MID_1234",
               "sequence" : 10,

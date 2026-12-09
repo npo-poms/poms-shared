@@ -18,7 +18,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import nl.vpro.i18n.Locales;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -110,13 +110,13 @@ class CountryCodeAdapterTest {
 
     @Test
     void json() {
-        Jackson2TestUtil.roundTripAndSimilar(nl, """
+        Jackson3TestUtil.roundTripAndSimilar(nl, """
             {
               "countries" : [ {
                 "code" : "NL",
                 "value" : "Nederland"
               } ]
             }""");
-        Jackson2TestUtil.roundTripAndSimilar(empty, "{}");
+        Jackson3TestUtil.roundTripAndSimilar(empty, "{}");
     }
 }

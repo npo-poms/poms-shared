@@ -6,14 +6,12 @@ import net.jqwik.api.Arbitrary;
 import org.junit.jupiter.api.Test;
 import org.meeuw.theories.BasicObjectTheory;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-
 import nl.vpro.domain.media.gtaa.EmbeddablePerson;
 import nl.vpro.domain.media.gtaa.GTAAStatus;
-import nl.vpro.jackson2.Jackson2Mapper;
+import nl.vpro.jackson3.Jackson3Mapper;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
-import static nl.vpro.test.util.jackson2.Jackson2TestUtil.assertThatJson;
+import static nl.vpro.test.util.jackson3.Jackson3TestUtil.assertThatJson;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
@@ -40,9 +38,9 @@ class PersonTest implements BasicObjectTheory<Person> {
 
     }
     @Test
-    void jsonWithoutType() throws JsonProcessingException {
+    void jsonWithoutType() {
 
-        Person person = (Person) Jackson2Mapper.getInstance().readValue(
+        Person person = (Person) Jackson3Mapper.getInstance().mapper().readValue(
             """
                 {
                   "givenName" : "Pietje",

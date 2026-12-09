@@ -10,7 +10,7 @@ import org.xmlunit.builder.DiffBuilder;
 import org.xmlunit.diff.Diff;
 
 import nl.vpro.domain.media.update.LocationUpdate;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 
 import static nl.vpro.test.util.jaxb.JAXBTestUtil.assertThatXml;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -42,7 +42,7 @@ class XmlCollectionTest {
             .bitrate(1000)
             .programUrl("https://www.vpro.nl/bl").build()));
 
-        Jackson2TestUtil.roundTripAndSimilar(col,
+        Jackson3TestUtil.roundTripAndSimilar(col,
             """
                 [ {
                       "programUrl" : "https://www.vpro.nl/bl",

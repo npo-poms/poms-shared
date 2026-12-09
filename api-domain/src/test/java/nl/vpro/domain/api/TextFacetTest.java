@@ -6,7 +6,7 @@ package nl.vpro.domain.api;
 
 import org.junit.jupiter.api.Test;
 
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -35,7 +35,7 @@ class TextFacetTest  {
     void getThreshold0Json() {
         TextFacet<?, String> in = new TextFacet<TermSearch, String>();
         in.setThreshold(0);
-        TextFacet<?, ?> out = Jackson2TestUtil.roundTripAndSimilar(in,
+        TextFacet<?, ?> out = Jackson3TestUtil.roundTripAndSimilar(in,
             """
                 {
                   "threshold" : 0,

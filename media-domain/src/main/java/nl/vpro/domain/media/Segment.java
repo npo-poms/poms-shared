@@ -4,6 +4,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.io.Serial;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
 
@@ -16,13 +17,13 @@ import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 import org.checkerframework.checker.nullness.qual.NonNull;
 
 import com.fasterxml.jackson.annotation.*;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 import nl.vpro.domain.Child;
 import nl.vpro.domain.media.support.*;
 import nl.vpro.jackson.Views;
-import nl.vpro.jackson2.XMLDurationToJsonTimestamp;
+import nl.vpro.jackson3.XMLDurationToJsonTimestamp;
 import nl.vpro.validation.CRID;
 import nl.vpro.validation.SegmentValidation;
 import nl.vpro.xml.bind.DurationXmlAdapter;
@@ -65,7 +66,7 @@ public final class Segment extends MediaObject implements Comparable<Segment>, C
     @Setter
     @Column(nullable = false)
     @NotNull(message = "start property is required")
-    private java.time.Duration start;
+    private Duration start;
 
 
     @Transient
@@ -101,7 +102,7 @@ public final class Segment extends MediaObject implements Comparable<Segment>, C
     public Segment() {
     }
 
-    public Segment(@NonNull Program program, String midRef, java.time.Duration start, AuthorizedDuration duration) {
+    public Segment(@NonNull Program program, String midRef, Duration start, AuthorizedDuration duration) {
         this.start = start;
         this.duration = duration;
         avType = program.getAVType();
@@ -110,18 +111,18 @@ public final class Segment extends MediaObject implements Comparable<Segment>, C
     }
 
     public Segment(Program program) {
-        this(program, program.getMid(), java.time.Duration.ZERO, program.getDuration());
+        this(program, program.getMid(), Duration.ZERO, program.getDuration());
     }
 
-    public Segment(Program program, java.time.Duration start, java.time.Duration duration) {
+    public Segment(Program program, Duration start, Duration duration) {
         this(program, program.getMid(), start, new AuthorizedDuration(duration));
     }
 
-    public Segment(Program program, java.time.Duration start, AuthorizedDuration duration) {
+    public Segment(Program program, Duration start, AuthorizedDuration duration) {
         this(program, program.getMid(), start, duration);
     }
 
-    public Segment(String mid, Program program, java.time.Duration start, AuthorizedDuration duration) {
+    public Segment(String mid, Program program, Duration start, AuthorizedDuration duration) {
         this(program, program.getMid(), start, duration);
         this.mid = mid;
     }
@@ -130,16 +131,16 @@ public final class Segment extends MediaObject implements Comparable<Segment>, C
         this.avType = avType;
     }
 
-    public Segment(AVType avType, java.time.Duration start) {
+    public Segment(AVType avType, Duration start) {
         this.avType = avType;
         this.start = start;
     }
 
-    public Segment(AVType avType, java.time.Duration start, java.time.Duration duration) {
+    public Segment(AVType avType, Duration start, Duration duration) {
         this(avType, start, new AuthorizedDuration(duration));
     }
 
-    public Segment(AVType avType, java.time.Duration start, AuthorizedDuration duration) {
+    public Segment(AVType avType, Duration start, AuthorizedDuration duration) {
         this.avType = avType;
         this.start = start;
         this.duration = duration;
@@ -309,7 +310,7 @@ public final class Segment extends MediaObject implements Comparable<Segment>, C
     @JsonSerialize(using = XMLDurationToJsonTimestamp.Serializer.class)
     @JsonInclude(JsonInclude.Include.NON_NULL)
     @JsonDeserialize(using = XMLDurationToJsonTimestamp.DeserializerJavaDuration.class)
-    public java.time.@NonNull Duration getStart() {
+    public @NonNull Duration getStart() {
         return start;
     }
 

@@ -17,7 +17,7 @@ import org.xml.sax.SAXException;
 
 import nl.vpro.domain.media.AVType;
 import nl.vpro.domain.media.AgeRating;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 import nl.vpro.validation.WarningValidatorGroup;
 
@@ -74,7 +74,7 @@ class SegmentUpdateTest extends MediaUpdateTest {
         update.setBroadcasters("VPRO");
 
         {
-            SegmentUpdate rounded = Jackson2TestUtil.roundTripAndSimilar(update,
+            SegmentUpdate rounded = Jackson3TestUtil.roundTripAndSimilar(update,
                 """
                     {
                       "objectType" : "segmentUpdate",

@@ -1,9 +1,10 @@
 package nl.vpro.domain.media.bind;
 
-import java.io.IOException;
+import tools.jackson.databind.SerializationContext;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.*;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
 
 import nl.vpro.domain.bind.AbstractJsonIterable;
 import nl.vpro.domain.media.UsedLanguage;
@@ -21,16 +22,16 @@ public class LanguageList {
     public static class Serializer extends AbstractJsonIterable.Serializer<UsedLanguage> {
 
         @Override
-        protected void serializeValue(UsedLanguage value, JsonGenerator jgen, SerializerProvider serializerProvider) throws IOException {
-            jgen.writeObject(new UsedLanguageAdapter.Wrapper(value));
+        protected void serializeValue(UsedLanguage value, JsonGenerator jgen, SerializationContext serializerProvider) {
+            jgen.writePOJO(new UsedLanguageAdapter.Wrapper(value));
         }
     }
 
     public static class Deserializer extends AbstractJsonIterable.Deserializer<UsedLanguage> {
 
         @Override
-        protected UsedLanguage deserializeValue(JsonNode node, DeserializationContext ctxt) throws IOException {
-            UsedLanguageAdapter.Wrapper wrapper = ctxt.getParser().getCodec().treeToValue(node, UsedLanguageAdapter.Wrapper.class);
+        protected UsedLanguage deserializeValue(JsonNode node, DeserializationContext ctxt) {
+            UsedLanguageAdapter.Wrapper wrapper = ctxt.readTreeAsValue(node, UsedLanguageAdapter.Wrapper.class);
             return wrapper.getUsedLanguage();
         }
     }

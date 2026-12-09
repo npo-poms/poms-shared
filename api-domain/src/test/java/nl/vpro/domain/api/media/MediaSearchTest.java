@@ -7,13 +7,11 @@ import java.util.*;
 
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-
 import nl.vpro.domain.api.*;
 import nl.vpro.domain.media.*;
 import nl.vpro.domain.media.support.*;
-import nl.vpro.jackson2.Jackson2Mapper;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.jackson3.Jackson3Mapper;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 import nl.vpro.util.Truthiness;
 
@@ -113,7 +111,7 @@ class MediaSearchTest {
     void titleSearchJson() {
         MediaSearch in = new MediaSearch();
         in.setTitles(Arrays.asList(TESTRESULT));
-        MediaSearch out = Jackson2TestUtil.roundTripAndSimilar(in, """
+        MediaSearch out = Jackson3TestUtil.roundTripAndSimilar(in, """
             {
               "titles" : [ {
                 "value" : "A",
@@ -353,7 +351,7 @@ class MediaSearchTest {
     void scheduleEventSearchJson() {
         MediaSearch in = new MediaSearch();
         in.setScheduleEvents(Arrays.asList(AT_NED1));
-        MediaSearch out = Jackson2TestUtil.roundTripAndSimilar(in, """
+        MediaSearch out = Jackson3TestUtil.roundTripAndSimilar(in, """
             {
               "scheduleEvents" : {
                 "channel" : "NED1"
@@ -367,7 +365,7 @@ class MediaSearchTest {
     void scheduleEventSearchJson2() {
         MediaSearch in = new MediaSearch();
         in.setScheduleEvents(Arrays.asList(AT_NED1, AT_NED2));
-        MediaSearch out = Jackson2TestUtil.roundTripAndSimilar(in, """
+        MediaSearch out = Jackson3TestUtil.roundTripAndSimilar(in, """
             {
               "scheduleEvents" : [ {
                 "channel" : "NED1"
@@ -384,9 +382,9 @@ class MediaSearchTest {
     void scheduleEventSearchJsonLenientChannel() throws Exception {
 
 
-        ScheduleEventSearch search = Jackson2Mapper.getLenientInstance().readerFor(ScheduleEventSearch.class).readValue(new StringReader("{'begin': 0, 'channel': 'x'}"));
+        ScheduleEventSearch search = Jackson3Mapper.getLenientInstance().readerFor(ScheduleEventSearch.class).readValue(new StringReader("{'begin': 0, 'channel': 'x'}"));
         assertThat(search).isEqualTo(FROM_EPOCH);
-        MediaSearch out = Jackson2Mapper.getLenientInstance().readerFor(MediaSearch.class).readValue(new StringReader("""
+        MediaSearch out = Jackson3Mapper.getLenientInstance().readerFor(MediaSearch.class).readValue(new StringReader("""
             {
               "scheduleEvents" : [ {
                 "channel" : "NED1"
@@ -439,7 +437,7 @@ class MediaSearchTest {
     }
 
     @Test
-    void withDateRangeAsString() throws JsonProcessingException {
+    void withDateRangeAsString() {
         String json = """
             {
                 "sort":{
@@ -452,7 +450,7 @@ class MediaSearchTest {
                 }
             }
             """;
-        MediaForm form = Jackson2Mapper.getLenientInstance().readValue(json, MediaForm.class);
+        MediaForm form = Jackson3Mapper.getLenientInstance().mapper().readValue(json, MediaForm.class);
         assertThat(form.getSearches().getSortDates().get(0).getEnd()).isEqualTo(Instant.ofEpochMilli(1444255200000L));
     }
 
@@ -472,7 +470,7 @@ class MediaSearchTest {
                                           <api:matcher>VIDEO</api:matcher>
                                         </api:avTypes>
                                       </local:mediaSearch>""");
-        Jackson2TestUtil.roundTripAndSimilar(in,
+        Jackson3TestUtil.roundTripAndSimilar(in,
             """
                 {
                     "types" : "BROADCAST",

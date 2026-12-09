@@ -28,7 +28,7 @@ import nl.vpro.domain.media.gtaa.GTAARecord;
 import nl.vpro.domain.media.support.*;
 import nl.vpro.domain.user.Broadcaster;
 import nl.vpro.i18n.Locales;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 import nl.vpro.validation.ValidationLevel;
 
@@ -1027,14 +1027,14 @@ class MediaObjectTest {
         assertThat(unPlanned.isPlannedAvailability()).isFalse();
 
 
-        Program result = Jackson2TestUtil.roundTrip(program);
+        Program result = Jackson3TestUtil.roundTrip(program);
 
 
         assertThat(result.getPrediction(Platform.INTERNETVOD)).isNull(); // it's not available , so status is irrelevant, and not exposed.
 
         program.findOrCreatePrediction(Platform.INTERNETVOD).setPlannedAvailability(true);
 
-        result = Jackson2TestUtil.roundTrip(program);
+        result = Jackson3TestUtil.roundTrip(program);
 
 
         assertThat(result.getPrediction(Platform.INTERNETVOD)).isNotNull();

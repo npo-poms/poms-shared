@@ -10,6 +10,7 @@ import lombok.*;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.Serial;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
 import java.util.regex.Matcher;
@@ -25,18 +26,19 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
+import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
 
 import com.fasterxml.jackson.annotation.*;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 import nl.vpro.domain.*;
 import nl.vpro.domain.image.*;
 import nl.vpro.domain.image.backend.BackendImageMetadata;
 import nl.vpro.domain.media.MediaObject;
 import nl.vpro.domain.support.License;
-import nl.vpro.jackson2.XMLDurationToJsonTimestamp;
+import nl.vpro.jackson3.XMLDurationToJsonTimestamp;
 import nl.vpro.validation.*;
 import nl.vpro.xml.bind.DurationXmlAdapter;
 
@@ -153,7 +155,7 @@ public class Image extends PublishableObject<Image>
     @JsonInclude(JsonInclude.Include.NON_NULL)
     @JsonDeserialize(using = XMLDurationToJsonTimestamp.DeserializerJavaDuration.class)
     @Getter
-    protected java.time.Duration offset;
+    protected Duration offset;
 
     @XmlElement(namespace = Xmlns.SHARED_NAMESPACE)
     @Getter
@@ -200,7 +202,7 @@ public class Image extends PublishableObject<Image>
     @ElementCollection
     @Column(name = "crid", nullable = false, unique = true)
     @OrderColumn(name = "list_index", nullable = false)
-    @org.hibernate.annotations.Cache(usage = CacheConcurrencyStrategy.NONSTRICT_READ_WRITE)
+    @Cache(usage = CacheConcurrencyStrategy.NONSTRICT_READ_WRITE)
     @StringList(maxLength = 255)
     @Getter
     @Setter
@@ -261,14 +263,14 @@ public class Image extends PublishableObject<Image>
         String sourceName,
         Integer height,
         Integer width,
-        java.time.Duration offset,
+        Duration offset,
         String date,
         Instant publishStart,
         Instant publishStop,
         Instant creationInstant,
         Instant lastModified,
         @Singular List<String> crids
-        ) {
+    ) {
         this(owner, type, imageUri);
         this.title = title;
         this.description = description;
@@ -412,7 +414,7 @@ public class Image extends PublishableObject<Image>
     }
 
 
-    public Image setOffset(java.time.Duration offset) {
+    public Image setOffset(Duration offset) {
         this.offset = offset;
         return this;
     }

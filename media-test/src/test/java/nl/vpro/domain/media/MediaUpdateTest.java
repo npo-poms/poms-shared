@@ -20,9 +20,9 @@ import nl.vpro.domain.media.support.Workflow;
 import nl.vpro.domain.media.update.MediaUpdate;
 import nl.vpro.domain.media.update.ProgramUpdate;
 import nl.vpro.domain.user.ServiceLocator;
-import nl.vpro.jackson2.Jackson2Mapper;
+import nl.vpro.jackson3.Jackson3Mapper;
 import nl.vpro.media.broadcaster.CSVBroadcasterService;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 import nl.vpro.util.Version;
 
@@ -88,8 +88,8 @@ class MediaUpdateTest {
         ProgramUpdate update = ProgramUpdate.create(withEverything, OwnerType.BROADCASTER);
         update.setVersion(Version.of(5, 12));
         log.info("{}", update.getVersion());
-        rounded = Jackson2TestUtil.roundTripAndSimilar(
-            Jackson2Mapper.getPrettyInstance(),
+        rounded = Jackson3TestUtil.roundTripAndSimilar(
+            Jackson3Mapper.getPrettyInstance().mapper(),
             update,
             getClass().getResourceAsStream("/program-from-update-with-everything.json")
 
@@ -102,8 +102,8 @@ class MediaUpdateTest {
      @Test
      void withConstrainedJson() {
 
-         ProgramUpdate rounded = Jackson2TestUtil.roundTripAndSimilar(
-             Jackson2Mapper.getStrictInstance(), ProgramUpdate.create(MediaTestDataBuilder.broadcast().constrained()
+         ProgramUpdate rounded = Jackson3TestUtil.roundTripAndSimilar(
+             Jackson3Mapper.getStrictInstance().mapper(), ProgramUpdate.create(MediaTestDataBuilder.broadcast().constrained()
                  .id(1L)
                  .mid("mid_1")
                  .ageRating(AgeRating.ALL)
@@ -147,8 +147,8 @@ class MediaUpdateTest {
 
     @Test
     void polyMorphJson() throws IOException {
-        assertThat(Jackson2Mapper.getInstance()
-            .readValue(getClass().getResourceAsStream("/program-from-update-with-everything.json"), MediaUpdate.class)).isInstanceOf(ProgramUpdate.class);
+        assertThat(Jackson3Mapper.getInstance()
+            .mapper().readValue(getClass().getResourceAsStream("/program-from-update-with-everything.json"), MediaUpdate.class)).isInstanceOf(ProgramUpdate.class);
     }
 
     @Test

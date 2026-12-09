@@ -9,12 +9,12 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.meeuw.theories.ComparableTheory;
 
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.ObjectNode;
 
-import nl.vpro.jackson2.Jackson2Mapper;
+import nl.vpro.jackson3.Jackson3Mapper;
 
 import static java.time.Instant.ofEpochMilli;
-import static nl.vpro.test.util.jackson2.Jackson2TestUtil.roundTripAndSimilar;
+import static nl.vpro.test.util.jackson3.Jackson3TestUtil.roundTripAndSimilar;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class PublicationReasonTest implements ComparableTheory<PublicationReason> {
@@ -33,7 +33,7 @@ class PublicationReasonTest implements ComparableTheory<PublicationReason> {
     @Test
     void marshall2() {
         PublicationReason reason = new PublicationReason("foobar", Instant.EPOCH);
-        ObjectNode node = Jackson2Mapper.getInstance().createObjectNode();
+        ObjectNode node = Jackson3Mapper.getInstance().mapper().createObjectNode();
         node.putPOJO("test", reason);
 
         roundTripAndSimilar(node, """

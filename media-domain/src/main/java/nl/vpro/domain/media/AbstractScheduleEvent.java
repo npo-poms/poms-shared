@@ -15,14 +15,17 @@ import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 
 import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
 import org.checkerframework.checker.nullness.qual.NonNull;
+import org.hibernate.annotations.Cascade;
+import org.hibernate.annotations.CascadeType;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 import nl.vpro.domain.Child;
 import nl.vpro.domain.media.bind.NetToString;
-import nl.vpro.jackson2.XMLDurationToJsonTimestamp;
+import nl.vpro.jackson3.XMLDurationToJsonTimestamp;
 import nl.vpro.xml.bind.DateToDuration;
 
 /**
@@ -76,8 +79,8 @@ public abstract class AbstractScheduleEvent implements Child<MediaObject> {
 
     @Setter
     @OneToOne(orphanRemoval = true)
-    @org.hibernate.annotations.Cascade({
-        org.hibernate.annotations.CascadeType.ALL
+    @Cascade({
+        CascadeType.ALL
     })
     protected AVAttributes avAttributes;
 

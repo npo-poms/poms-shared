@@ -14,7 +14,7 @@ import nl.vpro.domain.api.media.*;
 import nl.vpro.domain.classification.ClassificationServiceLocator;
 import nl.vpro.domain.media.MediaClassificationService;
 import nl.vpro.domain.media.MediaObject;
-import nl.vpro.jackson2.Jackson2Mapper;
+import nl.vpro.jackson3.Jackson3Mapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -147,7 +147,7 @@ class SearchResultsTest {
 
     @Test
     void unmarshalJson() throws IOException {
-        MediaSearchResult result = Jackson2Mapper.getInstance().readValue(getClass().getResourceAsStream("/related.json"), MediaSearchResult.class);
+        MediaSearchResult result = Jackson3Mapper.getInstance().mapper().readValue(getClass().getResourceAsStream("/related.json"), MediaSearchResult.class);
         MediaObject o = result.asList().getFirst();
         assertThat(o.getDescendantOf().getFirst().getMidRef()).isEqualTo("VPRO_1154287");
     }

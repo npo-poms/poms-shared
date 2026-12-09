@@ -8,8 +8,8 @@ import jakarta.xml.bind.JAXB;
 
 import org.junit.jupiter.api.Test;
 
-import nl.vpro.jackson2.Jackson2Mapper;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.jackson3.Jackson3Mapper;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -35,7 +35,7 @@ class IdListTest {
     @Test
     void json() {
         IdList list = new IdList("a", "b");
-        Jackson2TestUtil.roundTripAndSimilar(list, "[\"a\",\"b\"]");
+        Jackson3TestUtil.roundTripAndSimilar(list, "[\"a\",\"b\"]");
 
     }
 
@@ -52,7 +52,7 @@ class IdListTest {
 
     @Test
     void fromJson() throws IOException {
-        IdList list = Jackson2Mapper.getInstance().readValue(new StringReader("""
+        IdList list = Jackson3Mapper.getInstance().mapper().readValue(new StringReader("""
             ["a","b"]    <id>a</id>
                 <id>b</id>
             </idList>"""), IdList.class);

@@ -15,7 +15,7 @@ import jakarta.xml.bind.util.JAXBSource;
 import org.junit.jupiter.api.Test;
 import org.meeuw.theories.ComparableTheory;
 
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 
 import static nl.vpro.domain.media.MediaDomainTestHelper.*;
 import static nl.vpro.domain.media.update.Validation.getValidator;
@@ -126,7 +126,7 @@ class RelationTest implements ComparableTheory<Relation> {
 
     @Test
     void json() {
-        Jackson2TestUtil.roundTripAndSimilarAndEquals( new Relation(
+        Jackson3TestUtil.roundTripAndSimilarAndEquals( new Relation(
                 56L,
                 new RelationDefinition("LABEL", "VPRO", "Record label"),
                 "http://sony.com",

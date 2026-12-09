@@ -8,6 +8,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
 
@@ -23,12 +24,13 @@ import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 import nl.vpro.domain.*;
 import nl.vpro.domain.image.ImageType;
@@ -38,9 +40,9 @@ import nl.vpro.domain.image.backend.BackendImageMetadata;
 import nl.vpro.domain.media.Deletable;
 import nl.vpro.domain.media.support.*;
 import nl.vpro.domain.support.License;
-import nl.vpro.jackson2.Jackson2Mapper;
-import nl.vpro.jackson2.StringInstantToJsonTimestamp;
-import nl.vpro.jackson2.XMLDurationToJsonTimestamp;
+import nl.vpro.jackson3.StringInstantToJsonTimestamp;
+import nl.vpro.jackson3.XMLDurationToJsonTimestamp;
+import nl.vpro.jackson3.Jackson3Mapper;
 import nl.vpro.validation.*;
 import nl.vpro.xml.bind.DurationXmlAdapter;
 import nl.vpro.xml.bind.InstantXmlAdapter;
@@ -71,7 +73,7 @@ import nl.vpro.xml.bind.InstantXmlAdapter;
 @Getter
 public class ImageUpdate implements MutableEmbargo<ImageUpdate>, MutableMetadata<ImageUpdate>, Deletable {
 
-    private static final Jackson2Mapper unwrapper = Jackson2Mapper.getLenientInstance();
+    private static final Jackson3Mapper unwrapper = Jackson3Mapper.getLenientInstance();
 
     @XmlAttribute(required = true)
     @NotNull
@@ -167,7 +169,7 @@ public class ImageUpdate implements MutableEmbargo<ImageUpdate>, MutableMetadata
     @JsonSerialize(using = XMLDurationToJsonTimestamp.Serializer.class)
     @JsonDeserialize(using = XMLDurationToJsonTimestamp.DeserializerJavaDuration.class)
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    protected java.time.Duration offset;
+    protected Duration offset;
 
     /**
      * <p>
@@ -282,7 +284,7 @@ public class ImageUpdate implements MutableEmbargo<ImageUpdate>, MutableMetadata
         Instant publishStop,
         List<String> crids,
         Boolean delete
-        ) {
+    ) {
         this.description = description;
         this.title = title;
         this.type = type;
@@ -443,20 +445,20 @@ public class ImageUpdate implements MutableEmbargo<ImageUpdate>, MutableMetadata
             this.wrapper = null;
             return;
         }
-        if (image.isTextual()) {
-            setImage(image.textValue());
+        if (image.isString()) {
+            setImage(image.stringValue());
             return;
         }
         if (image.has("imageLocation")) {
-            setImage(unwrapper.convertValue(image.get("imageLocation"), ImageLocation.class));
+            setImage(unwrapper.mapper().convertValue(image.get("imageLocation"), ImageLocation.class));
             return;
         }
         if (image.has("imageData")) {
-            setImage(unwrapper.convertValue(image.get("imageData"), ImageData.class));
+            setImage(unwrapper.mapper().convertValue(image.get("imageData"), ImageData.class));
             return;
         }
         if (image.has("urn")) {
-            setImage(unwrapper.convertValue(image.get("urn"), String.class));
+            setImage(unwrapper.mapper().convertValue(image.get("urn"), String.class));
             return;
         }
         throw new IllegalArgumentException("Expected imageLocation, imageData, urn or string value");

@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 import nl.vpro.domain.media.Schedule;
 import nl.vpro.domain.page.*;
 import nl.vpro.domain.user.Broadcaster;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
 import static nl.vpro.test.util.jaxb.JAXBTestUtil.roundTripContains;
@@ -191,7 +191,7 @@ class PageUpdateBuilderTest {
               "lastPublished" : 1461060000000,
               "creationDate" : 1460887200000
             }""";
-        PageUpdate result = Jackson2TestUtil.roundTripAndSimilar(page, test);
+        PageUpdate result = Jackson3TestUtil.roundTripAndSimilar(page, test);
         assertThat(result.getPublishStart()).isEqualTo(TEST_INSTANT);
         assertThat(result.getCreationDate()).isEqualTo(TEST_INSTANT.minus(1, ChronoUnit.DAYS));
         assertThat(result.getLastPublished()).isEqualTo(TEST_INSTANT.plus(1, ChronoUnit.DAYS));

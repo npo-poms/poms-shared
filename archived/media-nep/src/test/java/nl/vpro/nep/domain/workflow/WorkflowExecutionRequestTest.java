@@ -5,7 +5,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 
 
 class WorkflowExecutionRequestTest {
@@ -25,7 +25,7 @@ class WorkflowExecutionRequestTest {
                 .platforms(platforms)
                 .build();
 
-        WorkflowExecutionRequest rounded = Jackson2TestUtil.roundTripAndSimilar(workflowExecutionRequest,
+        WorkflowExecutionRequest rounded = Jackson3TestUtil.roundTripAndSimilar(workflowExecutionRequest,
             """
                 {
                   "mid" : "AB_123132",

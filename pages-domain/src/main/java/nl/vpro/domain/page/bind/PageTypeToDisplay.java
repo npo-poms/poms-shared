@@ -4,14 +4,13 @@
  */
 package nl.vpro.domain.page.bind;
 
-import java.io.IOException;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.ValueSerializer;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
 
 import nl.vpro.domain.page.PageType;
 
@@ -24,18 +23,18 @@ public class PageTypeToDisplay {
     private PageTypeToDisplay() {
     }
 
-    public static class Serializer extends JsonSerializer<PageType> {
+    public static class Serializer extends ValueSerializer<PageType> {
 
         @Override
-        public void serialize(PageType pageType, JsonGenerator jgen, SerializerProvider provider) throws IOException {
+        public void serialize(PageType pageType, JsonGenerator jgen, SerializationContext provider) {
             jgen.writeString(pageType.getDisplayName());
         }
     }
 
-    public static class Deserializer extends JsonDeserializer<PageType> {
+    public static class Deserializer extends ValueDeserializer<PageType> {
 
         @Override
-        public PageType deserialize(JsonParser jp, DeserializationContext ctxt) throws IOException {
+        public PageType deserialize(JsonParser jp, DeserializationContext ctxt) {
             return PageType.valueOfDisplayName(jp.getValueAsString());
         }
     }

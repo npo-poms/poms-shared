@@ -9,8 +9,8 @@ import java.util.*;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 import com.fasterxml.jackson.annotation.*;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonPOJOBuilder;
 
 import nl.vpro.domain.support.License;
 import nl.vpro.jackson.Views;
@@ -43,7 +43,6 @@ public class ImageMetadataImpl extends MetadataImpl implements ImageMetadata {
     private final ImageSourceSet sourceSet;
 
 
-
     @lombok.Builder(
         builderClassName = "Builder", buildMethodName = "_build", builderMethodName = "ibuilder")
     protected ImageMetadataImpl(
@@ -62,7 +61,7 @@ public class ImageMetadataImpl extends MetadataImpl implements ImageMetadata {
         List<@CRID String> crids,
         @Nullable Area areaOfInterest,
         Map<ImageSource.Key, ImageSource> sourceSet
-        ) {
+    ) {
         super(type, title, description, alternative, license, source, sourceName, credits, height, width, lastModifiedInstant, creationInstant, crids, areaOfInterest);
         this.sourceSet = new ImageSourceSet(this);
         if (sourceSet != null) {

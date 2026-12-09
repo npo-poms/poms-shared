@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import nl.vpro.domain.gtaa.GTAAPerson;
 import nl.vpro.domain.media.Schedule;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
 class ThesaurusChangeTest {
@@ -45,7 +45,7 @@ class ThesaurusChangeTest {
                 .object(GTAAPerson.builder().familyName("puk").givenName("pietje").gtaaUri("http://data.beeldengeluid.nl/gtaa/1672221").build())
                 .build();
 
-        Jackson2TestUtil.roundTripAndSimilarAndEquals(change, """
+        Jackson3TestUtil.roundTripAndSimilarAndEquals(change, """
             {
               "publishDate" : 1485772860000,
               "id" : "http://data.beeldengeluid.nl/gtaa/1672221",

@@ -4,14 +4,14 @@
  */
 package nl.vpro.domain.api.jackson;
 
-import java.io.IOException;
 import java.util.function.Function;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.SerializerProvider;
+import tools.jackson.core.JsonGenerator;
+
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
 
 import nl.vpro.domain.api.*;
 
@@ -41,24 +41,24 @@ public abstract class AbstractTextMatcherJson<T extends AbstractTextMatcher<S>, 
     }
 
 
-    public final void serialize(T value, JsonGenerator jgen, SerializerProvider provider) throws IOException {
+    public final void serialize(T value, JsonGenerator jgen, SerializationContext provider) {
         if ((value.getMatch() != DEFAULT_MATCH) || !(value.getMatchType().getName().equals(DEFAULT_MATCHTYPE.getName())) || ! value.isCaseSensitive() || value.isSemantic()) {
             jgen.writeStartObject();
-            jgen.writeStringField(VALUE, value.getValue());
+            jgen.writeStringProperty(VALUE, value.getValue());
             if (value.getMatch() != DEFAULT_MATCH) {
-                jgen.writeStringField(MATCH, value.getMatch().name());
+                jgen.writeStringProperty(MATCH, value.getMatch().name());
             }
             if (!value.getMatchType().getName().equals(DEFAULT_MATCHTYPE.getName())) {
-                jgen.writeStringField(MATCH_TYPE, value.getMatchType().getName());
+                jgen.writeStringProperty(MATCH_TYPE, value.getMatchType().getName());
             }
             if (! value.isCaseSensitive()) {
-                jgen.writeBooleanField(CASE_SENSITIVE, false);
+                jgen.writeBooleanProperty(CASE_SENSITIVE, false);
             }
             if (value.getFuzziness() != null) {
-                jgen.writeStringField(FUZZINESS, value.getFuzziness());
+                jgen.writeStringProperty(FUZZINESS, value.getFuzziness());
             }
             if (value.isSemantic()) {
-                jgen.writeBooleanField(SEMANTIC, value.isSemantic());
+                jgen.writeBooleanProperty(SEMANTIC, value.isSemantic());
             }
             jgen.writeEndObject();
         } else {
@@ -66,25 +66,25 @@ public abstract class AbstractTextMatcherJson<T extends AbstractTextMatcher<S>, 
         }
     }
 
-    public final T deserialize(JsonParser jp, DeserializationContext ctxt) throws IOException {
-        if (jp.getParsingContext().inObject()) {
+    public final T deserialize(JsonParser jp, DeserializationContext ctxt) {
+        if (jp.streamReadContext().inObject()) {
             JsonNode jsonNode = jp.readValueAsTree();
             return from(jsonNode);
         } else {
-            return constructor.apply(jp.getText());
+            return constructor.apply(jp.getString());
         }
     }
 
     public T from(JsonNode jsonNode) {
-        if (jsonNode.isTextual()) {
-            return constructor.apply(jsonNode.textValue());
+        if (jsonNode.isString()) {
+            return constructor.apply(jsonNode.stringValue());
         } else {
             JsonNode m = jsonNode.get(MATCH);
-            Match match = m == null ? DEFAULT_MATCH : Match.valueOf(m.asText().toUpperCase());
+            Match match = m == null ? DEFAULT_MATCH : Match.valueOf(m.asString().toUpperCase());
             JsonNode mt = jsonNode.get(MATCH_TYPE);
-            S matchType = mt == null ? null : valueOf.apply(mt.asText().toUpperCase());
+            S matchType = mt == null ? null : valueOf.apply(mt.asString().toUpperCase());
 
-            T textMatcher = constructor.apply(jsonNode.get(VALUE).asText());
+            T textMatcher = constructor.apply(jsonNode.get(VALUE).asString());
             JsonNode ic = jsonNode.get(CASE_SENSITIVE);
             boolean caseSensitive = ic == null || ic.asBoolean();
             if (! caseSensitive) {
@@ -92,7 +92,7 @@ public abstract class AbstractTextMatcherJson<T extends AbstractTextMatcher<S>, 
             }
             JsonNode fuzzinessNode = jsonNode.get(FUZZINESS);
             if (fuzzinessNode != null) {
-                String fuzziness = fuzzinessNode.asText().toUpperCase();
+                String fuzziness = fuzzinessNode.asString().toUpperCase();
                 textMatcher.setFuzziness(fuzziness);
             }
 

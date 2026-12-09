@@ -5,7 +5,7 @@ import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 
 import nl.vpro.domain.user.Portal;
-import nl.vpro.jackson2.Jackson2Mapper;
+import nl.vpro.jackson3.Jackson3Mapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -14,8 +14,8 @@ class PortalRestrictionTest {
     @Test
     void typeJsonRoundTrip() throws Exception {
         PortalRestriction input = new PortalRestriction(new Portal("PORTAL_ID", "DISPLAY_NAME"));
-        Jackson2Mapper mapper = Jackson2Mapper.getInstance();
-        String jsonString = mapper.writeValueAsString(input);
+        Jackson3Mapper mapper = Jackson3Mapper.getInstance();
+        String jsonString = mapper.mapper().writeValueAsString(input);
         PortalRestriction output = mapper.readerFor(PortalRestriction.class).readValue(jsonString);
         assertThat(output.getPortal().getId()).isEqualTo("PORTAL_ID");
         assertThat(output.getPortal().getDisplayName()).isNull(); // Display name is not serialized to JSON

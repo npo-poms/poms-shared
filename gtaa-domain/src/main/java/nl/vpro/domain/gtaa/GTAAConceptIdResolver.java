@@ -2,10 +2,10 @@ package nl.vpro.domain.gtaa;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
-import com.fasterxml.jackson.databind.DatabindContext;
-import com.fasterxml.jackson.databind.JavaType;
-import com.fasterxml.jackson.databind.jsontype.impl.TypeIdResolverBase;
-import com.fasterxml.jackson.databind.type.TypeFactory;
+import tools.jackson.databind.DatabindContext;
+import tools.jackson.databind.JavaType;
+import tools.jackson.databind.jsontype.impl.TypeIdResolverBase;
+import tools.jackson.databind.type.TypeFactory;
 
 /**
  * @author Michiel Meeuwissen
@@ -29,13 +29,13 @@ public class GTAAConceptIdResolver extends TypeIdResolverBase {
     }
 
     @Override
-    public String idFromValue(Object value) {
-        return idFromValueAndType(value, value.getClass());
+    public String idFromValue(DatabindContext context, Object value) {
+        return idFromValueAndType(context, value, value.getClass());
 
     }
 
     @Override
-    public String idFromValueAndType(Object value, Class<?> suggestedType) {
+    public String idFromValueAndType(DatabindContext context, Object value, Class<?> suggestedType) {
         return suggestedType.getAnnotation(GTAAScheme.class).value().getJsonObjectType();
 
     }
@@ -46,7 +46,7 @@ public class GTAAConceptIdResolver extends TypeIdResolverBase {
     }
     @Override
     public JavaType typeFromId(DatabindContext context, String objectType) {
-        return TypeFactory.defaultInstance()
+        return TypeFactory.createDefaultInstance()
             .constructSimpleType(Scheme.ofJsonObjectType(objectType).getImplementation(), new JavaType[0]);
     }
 }

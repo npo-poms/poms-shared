@@ -1,17 +1,20 @@
 package nl.vpro.domain.api.jackson.media;
 
-import java.io.IOException;
+import nl.vpro.domain.api.jackson.ParserUtil;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
+import tools.jackson.core.JsonGenerator;
+
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.ValueSerializer;
+
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
 
 import nl.vpro.domain.api.media.ScheduleEventSearch;
 
@@ -25,15 +28,15 @@ public class ScheduleEventSearchListJson {
     }
 
 
-    public static class Serializer extends JsonSerializer<List<ScheduleEventSearch>> {
+    public static class Serializer extends ValueSerializer<List<ScheduleEventSearch>> {
         @Override
-        public void serialize(List<ScheduleEventSearch> value, JsonGenerator jgen, SerializerProvider provider) throws IOException {
+        public void serialize(List<ScheduleEventSearch> value, JsonGenerator jgen, SerializationContext provider) {
             if (value.size() == 1) {
-                jgen.writeObject(value.iterator().next());
+                jgen.writePOJO(value.iterator().next());
             } else {
                 jgen.writeStartArray();
                 for (ScheduleEventSearch scheduleEventSearch : value) {
-                    jgen.writeObject(scheduleEventSearch);
+                    jgen.writePOJO(scheduleEventSearch);
                 }
                 jgen.writeEndArray();
             }
@@ -41,18 +44,17 @@ public class ScheduleEventSearchListJson {
         }
     }
 
-    public static class Deserializer extends JsonDeserializer<List<ScheduleEventSearch>> {
+    public static class Deserializer extends ValueDeserializer<List<ScheduleEventSearch>> {
 
         @Override
-        public List<ScheduleEventSearch> deserialize(JsonParser jp, DeserializationContext ctxt) throws IOException {
-            if (jp.getParsingContext().inObject()) {
+        public List<ScheduleEventSearch> deserialize(JsonParser jp, DeserializationContext ctxt) {
+            if (jp.streamReadContext().inObject()) {
                 jp.clearCurrentToken();
                 ScheduleEventSearch scheduleEventSearch = jp.readValueAs(ScheduleEventSearch.class);
                 return Arrays.asList(scheduleEventSearch);
-            } else if (jp.getParsingContext().inArray()) {
+            } else if (jp.streamReadContext().inArray()) {
                 List<ScheduleEventSearch> list = new ArrayList<>();
-                jp.clearCurrentToken();
-                Iterator<ScheduleEventSearch> i = jp.readValuesAs(ScheduleEventSearch.class);
+                Iterator<ScheduleEventSearch> i = ParserUtil.readArrayValues(jp, ScheduleEventSearch.class);
                 while (i.hasNext()) {
                     list.add(i.next());
                 }

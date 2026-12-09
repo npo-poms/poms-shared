@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import nl.vpro.domain.page.Page;
 import nl.vpro.domain.page.PageType;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 
 /**
  * @author Michiel Meeuwissen
@@ -17,7 +17,7 @@ class MultiplePageEntryTest {
     void json() {
         MultiplePageEntry entry = new MultiplePageEntry("bla", Page.builder().type(PageType.HOME).url("http://www.vpro.nl/bla").build());
 
-        Jackson2TestUtil.roundTripAndSimilar(entry, """
+        Jackson3TestUtil.roundTripAndSimilar(entry, """
             {
               "id" : "bla",
               "result" : {

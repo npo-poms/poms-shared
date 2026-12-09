@@ -8,7 +8,7 @@ import java.time.Instant;
 import jakarta.xml.bind.annotation.*;
 
 import com.fasterxml.jackson.annotation.*;
-import com.fasterxml.jackson.databind.annotation.JsonTypeIdResolver;
+import tools.jackson.databind.annotation.JsonTypeIdResolver;
 
 import nl.vpro.domain.Change;
 import nl.vpro.domain.gtaa.*;

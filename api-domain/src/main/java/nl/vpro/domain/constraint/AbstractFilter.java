@@ -4,14 +4,18 @@
  */
 package nl.vpro.domain.constraint;
 
-import java.io.IOException;
 import java.util.Objects;
 
 import jakarta.xml.bind.annotation.*;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.*;
+import tools.jackson.core.JsonGenerator;
+
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.ValueSerializer;
+
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
 
 /**
  * @author Roelof Jan Koekoek
@@ -63,11 +67,11 @@ public abstract class AbstractFilter<T> implements DelegatingDisplayablePredicat
         return constraint != null ? constraint.hashCode() : 0;
     }
 
-    public static class Serializer extends JsonSerializer<Constraint> {
+    public static class Serializer extends ValueSerializer<Constraint> {
         @Override
-        public void serialize(Constraint value, JsonGenerator jgen, SerializerProvider provider) throws IOException {
+        public void serialize(Constraint value, JsonGenerator jgen, SerializationContext provider) {
             if(value != null) {
-                jgen.writeObject(value);
+                jgen.writePOJO(value);
             } else {
                 jgen.writeNull();
             }
@@ -75,9 +79,9 @@ public abstract class AbstractFilter<T> implements DelegatingDisplayablePredicat
 
     }
 
-    public static class DeSerializer extends JsonDeserializer<Constraint> {
+    public static class DeSerializer extends ValueDeserializer<Constraint> {
         @Override
-        public Constraint deserialize(JsonParser jp, DeserializationContext ctxt) throws IOException {
+        public Constraint deserialize(JsonParser jp, DeserializationContext ctxt) {
             return jp.readValueAs(Constraint.class);
         }
     }

@@ -10,7 +10,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import nl.vpro.i18n.Locales;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -77,7 +77,7 @@ class PredicateTestResultTest {
 
         log.info("{}", Locale.getDefault());
 
-        Jackson2TestUtil.roundTripAndSimilar(result, """
+        Jackson3TestUtil.roundTripAndSimilar(result, """
             {
               "objectType" : "simple",
               "reason" : "AlwaysFalse",

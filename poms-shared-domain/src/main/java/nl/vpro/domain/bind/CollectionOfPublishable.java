@@ -3,10 +3,9 @@ package nl.vpro.domain.bind;
 
 import lombok.extern.slf4j.Slf4j;
 
-import java.io.IOException;
+import tools.jackson.core.JsonGenerator;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.SerializerProvider;
+import tools.jackson.databind.SerializationContext;
 
 import nl.vpro.domain.Embargo;
 
@@ -23,11 +22,11 @@ public class CollectionOfPublishable extends AbstractJsonIterable.Serializer<Emb
         considerJsonInclude = true;
     }
     @Override
-    protected void serializeValue(Embargo value, JsonGenerator jgen, SerializerProvider serializerProvider) throws IOException {
+    protected void serializeValue(Embargo value, JsonGenerator jgen, SerializationContext serializerProvider) {
         if (PublicationFilter.filter(value, serializerProvider)) {
             log.debug("{} is not publishable", value);
         } else {
-            jgen.getCodec().writeValue(jgen, value);
+            jgen.objectWriteContext().writeValue(jgen, value);
         }
     }
 }

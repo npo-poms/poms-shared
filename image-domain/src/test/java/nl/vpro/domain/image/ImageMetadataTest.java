@@ -8,16 +8,13 @@ import java.time.ZoneId;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.module.jsonSchema.JsonSchema;
-import com.fasterxml.jackson.module.jsonSchema.JsonSchemaGenerator;
 import com.google.common.annotations.Beta;
 
-import nl.vpro.jackson2.Jackson2Mapper;
+import nl.vpro.jackson3.Jackson3Mapper;
 import nl.vpro.test.util.jaxb.JAXBTestUtil;
 
 import static nl.vpro.domain.image.ImageSource.thumbNail;
-import static nl.vpro.test.util.jackson2.Jackson2TestUtil.assertThatJson;
+import static nl.vpro.test.util.jackson3.Jackson3TestUtil.assertThatJson;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Slf4j
@@ -86,8 +83,8 @@ class ImageMetadataTest {
     @Test
     @Beta
     void modelJson() {
-        assertThatJson(Jackson2Mapper
-            .getModelInstance(), image)
+        assertThatJson(Jackson3Mapper
+            .getModelInstance().mapper(), image)
             .withoutRemarshalling()
             .isSimilarTo("""
                 {
@@ -139,7 +136,7 @@ class ImageMetadataTest {
     @Test
     @Beta
     void modelAndNormalJson() {
-        assertThatJson(Jackson2Mapper.getModelAndNormalInstance(), image)
+        assertThatJson(Jackson3Mapper.getModelAndNormalInstance().mapper(), image)
             .withoutRemarshalling()
             .isSimilarTo("""
                 {
@@ -191,7 +188,7 @@ class ImageMetadataTest {
     @Test
     @Beta
     void modelAndNormalJsonPicture() {
-        assertThatJson(Jackson2Mapper.getModelAndNormalInstance(), image.getPicture())
+        assertThatJson(Jackson3Mapper.getModelAndNormalInstance().mapper(), image.getPicture())
             .withoutRemarshalling()
             .withoutUnmarshalling()
             .isSimilarTo("""
@@ -213,137 +210,5 @@ class ImageMetadataTest {
     }
 
 
-
-    @Test
-    void schema() throws JsonProcessingException {
-        JsonSchemaGenerator schemaGen = new JsonSchemaGenerator(Jackson2Mapper.getModelAndNormalInstance());
-        JsonSchema schema = schemaGen.generateSchema(ImageMetadataImpl.class);
-
-        assertThatJson(schema).isSimilarTo(
-            """
-                {
-                  "type" : "object",
-                  "id" : "urn:jsonschema:nl:vpro:domain:image:ImageMetadataImpl",
-                  "properties" : {
-                    "type" : {
-                      "type" : "string",
-                      "enum" : [ "PICTURE", "PORTRAIT", "STILL", "LOGO", "ICON", "PROMO_LANDSCAPE", "PROMO_PORTRAIT", "BACKGROUND" ]
-                    },
-                    "title" : {
-                      "type" : "string"
-                    },
-                    "height" : {
-                      "type" : "integer"
-                    },
-                    "width" : {
-                      "type" : "integer"
-                    },
-                    "sourceSet" : {
-                      "type" : "object",
-                      "additionalProperties" : {
-                        "type" : "object",
-                        "id" : "urn:jsonschema:nl:vpro:domain:image:ImageSource",
-                        "properties" : {
-                          "url" : {
-                            "type" : "string"
-                          },
-                          "type" : {
-                            "type" : "string",
-                            "enum" : [ "THUMBNAIL", "MOBILE_HALF", "MOBILE", "MOBILE_2", "MOBILE_3", "TABLET", "TABLET_2", "TABLET_3", "LARGE" ]
-                          },
-                          "format" : {
-                            "type" : "string",
-                            "enum" : [ "BMP", "GIF", "IEF", "IFF", "JPG", "JFIF", "PNG", "PBM", "PGM", "PNM", "PPM", "SVG", "RAS", "RGB", "TIF", "XBM", "XPM", "WEBP", "UNKNOWN" ]
-                                                                                                                },
-                          "dimension" : {
-                            "type" : "object",
-                            "id" : "urn:jsonschema:nl:vpro:domain:image:Dimension",
-                            "properties" : {
-                              "width" : {
-                                "type" : "integer"
-                              },
-                              "height" : {
-                                "type" : "integer"
-                              }
-                            }
-                          },
-                          "areaOfInterest" : {
-                            "type" : "object",
-                            "id" : "urn:jsonschema:nl:vpro:domain:image:Area",
-                            "properties" : {
-                              "lowerLeft" : {
-                                "type" : "object",
-                                "id" : "urn:jsonschema:nl:vpro:domain:image:Point",
-                                "properties" : {
-                                  "x" : {
-                                    "type" : "integer"
-                                  },
-                                  "y" : {
-                                    "type" : "integer"
-                                  }
-                                }
-                              },
-                              "upperRight" : {
-                                "type" : "object",
-                                "$ref" : "urn:jsonschema:nl:vpro:domain:image:Point"
-                              }
-                            }
-                          }
-                        }
-                      }
-                    },
-                    "crids" : {
-                      "type" : "array",
-                      "items" : {
-                        "type" : "string"
-                      }
-                    },
-                    "areaOfInterest" : {
-                      "type" : "object",
-                      "$ref" : "urn:jsonschema:nl:vpro:domain:image:Area"
-                    },
-                    "lastModified" : {
-                      "type" : "any"
-                    },
-                    "creationDate" : {
-                      "type" : "any"
-                    },
-                    "description" : {
-                      "type" : "string"
-                    },
-                    "alternative" : {
-                      "type" : "string"
-                    },
-                    "license" : {
-                      "type" : "any"
-                    },
-                    "source" : {
-                      "type" : "string"
-                    },
-                    "sourceName" : {
-                      "type" : "string"
-                    },
-                    "credits" : {
-                      "type" : "string"
-                    },
-                    "pointOfInterest" : {
-                      "type" : "object",
-                      "id" : "urn:jsonschema:nl:vpro:domain:image:RelativePoint",
-                      "properties" : {
-                        "x" : {
-                          "type" : "number"
-                        },
-                        "y" : {
-                          "type" : "number"
-                        }
-                      }
-                    },
-                    "alternativeOrTitle" : {
-                      "type" : "string"
-                    }
-                  }
-                }""");
-
-    }
 
 }

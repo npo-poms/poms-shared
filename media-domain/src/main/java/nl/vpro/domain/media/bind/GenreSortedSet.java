@@ -1,16 +1,22 @@
 package nl.vpro.domain.media.bind;
 
-import java.io.IOException;
 import java.util.SortedSet;
 import java.util.TreeSet;
 
-import com.fasterxml.jackson.core.*;
-import com.fasterxml.jackson.databind.*;
-import com.fasterxml.jackson.databind.node.ArrayNode;
+import tools.jackson.core.*;
+
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.ValueSerializer;
+
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
 
 import nl.vpro.domain.bind.AbstractJsonIterable;
 import nl.vpro.domain.media.Genre;
-import nl.vpro.jackson2.Jackson2Mapper;
+import nl.vpro.jackson3.Jackson3Mapper;
 
 /**
  * Might not be needed.
@@ -19,44 +25,36 @@ import nl.vpro.jackson2.Jackson2Mapper;
  */
 public class GenreSortedSet {
 
-    private static final ObjectMapper MAPPER = Jackson2Mapper.getInstance();
 
-    public static class Serializer extends JsonSerializer<SortedSet<Genre>> {
+    public static class Serializer extends ValueSerializer<SortedSet<Genre>> {
 
         @Override
-        public boolean isEmpty(SerializerProvider provider, SortedSet<Genre> value) {
+        public boolean isEmpty(SerializationContext provider, SortedSet<Genre> value) {
             return AbstractJsonIterable.defaultIsEmpty(provider, value);
 
         }
 
         @Override
-        public void serialize(SortedSet<Genre> genres, JsonGenerator jgen, SerializerProvider serializerProvider) throws IOException {
+        public void serialize(SortedSet<Genre> genres, JsonGenerator jgen, SerializationContext serializerProvider) {
             jgen.writeStartArray();
             for (Genre gt : genres) {
-                jgen.writeObject(gt);
+                jgen.writePOJO(gt);
             }
             jgen.writeEndArray();
         }
 
     }
 
-    public static class Deserializer extends JsonDeserializer<Iterable<Genre>> {
+    public static class Deserializer extends ValueDeserializer<Iterable<Genre>> {
 
         @Override
-        public Iterable<Genre> deserialize(JsonParser jp, DeserializationContext ctxt) throws IOException {
-            ObjectCodec codec = jp.getCodec();
-            if (codec == null) {
-                // In org/ektorp/impl/QueryResultParser.java#parseRows(JsonParser jp) it does row.doc.traverse()
-                // traverse() gives a new JsonParser, but without the original Codec. Seems a bug. But this work around it.
-                jp.setCodec(MAPPER);
-                codec = jp.getCodec();
-            }
+        public Iterable<Genre> deserialize(JsonParser jp, DeserializationContext ctxt) {
 
             final SortedSet<Genre> types = new TreeSet<>();
 
             final ArrayNode array = jp.readValueAs(ArrayNode.class);
             for (JsonNode jsonNode : array) {
-                Genre type = codec.treeToValue(jsonNode, Genre.class);
+                Genre type = ctxt.readTreeAsValue(jsonNode, Genre.class);
                 types.add(type);
             }
             return types;
