@@ -623,16 +623,6 @@ public interface MediaBackendRestService {
         @Context HttpServletResponse response
     );
 
-    @POST
-    @Path("{entity:(media|program|group|segment)}/{mid:.*}/itemize")
-    ItemizeResponse itemize(
-        @PathParam(ENTITY) @DefaultValue("media") final EntityType.NoGroups entity,
-        @Encoded @PathParam(MID) String mid,
-        @Context HttpServletRequest request,
-        @Context HttpServletResponse response,
-        ItemizeRequest itemizeRequest
-    );
-
     /**
      * @since 5.12
      */
