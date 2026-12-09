@@ -3,7 +3,7 @@ package nl.vpro.nep.domain;
 import org.junit.jupiter.api.Test;
 
 import nl.vpro.jackson2.Jackson2Mapper;
-import nl.vpro.test.util.jackson3.Jackson3TestUtil;
+import nl.vpro.test.util.jackson2.Jackson2TestUtil;
 
 /**
  * @author Michiel Meeuwissen
@@ -20,7 +20,7 @@ class NEPItemizeRequestTest {
             .identifier("npo-1dvr")
             .build();
 
-        Jackson3TestUtil.roundTripAndSimilar(Jackson2Mapper.getLenientInstance(), request, """
+        Jackson2TestUtil.roundTripAndSimilar(Jackson2Mapper.getLenientInstance(), request, """
             {
               "identifier" : "npo-1dvr",
               "starttime" : "2018-05-09T16:03:01.121",
@@ -39,7 +39,7 @@ class NEPItemizeRequestTest {
             .identifier("npo-1dvr")
             .build();
 
-        Jackson3TestUtil.roundTripAndSimilar(Jackson2Mapper.getLenientInstance(), request, """
+        Jackson2TestUtil.roundTripAndSimilar(Jackson2Mapper.getLenientInstance(), request, """
             {
               "identifier" : "npo-1dvr",
               "starttime" : "2018-05-09T16:00:00.000",

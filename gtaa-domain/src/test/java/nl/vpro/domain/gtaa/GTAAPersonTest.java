@@ -47,7 +47,6 @@ class GTAAPersonTest {
     void json2() throws IOException {
         String example = """
             { "objectType" : "person", "familyName":"Puk","givenName":"Pietje","notes":[null,"vanuit POMS voor: POW_00700386"]}
-            Name
             """;
         GTAAPerson person = Jackson3Mapper.getLenientInstance().mapper().readValue(new StringReader(example), GTAAPerson.class);
         assertThat(person.getFamilyName()).isEqualTo("Puk");

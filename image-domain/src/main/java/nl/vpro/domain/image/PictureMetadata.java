@@ -11,7 +11,7 @@ import tools.jackson.core.JacksonException;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectWriter;
 import com.google.common.annotations.Beta;
 
 import nl.vpro.jackson3.Jackson3Mapper;
@@ -60,12 +60,12 @@ public class PictureMetadata extends MetadataWrapper implements Picture, ImageMe
         return wrapped.getAreaOfInterest();
     }
 
-    private static final ObjectMapper MAPPER = Jackson3Mapper.getInstance().mapper();
+    private static final ObjectWriter WRITER = Jackson3Mapper.getInstance().writer();
 
     @Override
     public String toString() {
         try {
-            return MAPPER.writeValueAsString(this);
+            return WRITER.writeValueAsString(this);
         } catch (JacksonException e) {
             return super.toString();
         }

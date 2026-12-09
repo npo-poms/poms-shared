@@ -303,7 +303,7 @@ public class StandaloneMemberRef implements Serializable, Ownable, ParentChildRe
 
         @Override
          public String toString() {
-             return midRef + "/" + index + "/" + childRef + (objectType == null ? "" : ("/" + objectType));
+             return midRef + "/" + (index == null ? "_" : index) + "/" + childRef + (objectType == null ? "" : ("/" + objectType));
          }
 
     }

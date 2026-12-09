@@ -34,7 +34,7 @@ final class AvailabilityTest {
 
         Availability availability = parser.parseAvailability(json);
 
-       /* Jackson3TestUtil.roundTripAndSimilarAndEquals(parser.getMapper(), availability, new String(json, StandardCharsets.UTF_8));*/
+       /* Jackson2TestUtil.roundTripAndSimilarAndEquals(parser.getMapper(), availability, new String(json, StandardCharsets.UTF_8));*/
 
         log.debug("{}", availability);
 

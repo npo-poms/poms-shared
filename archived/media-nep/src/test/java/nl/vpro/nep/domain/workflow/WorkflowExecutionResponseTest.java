@@ -6,7 +6,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import nl.vpro.test.util.jackson3.Jackson3TestUtil;
+import nl.vpro.test.util.jackson2.Jackson2TestUtil;
 import nl.vpro.util.DateUtils;
 
 class WorkflowExecutionResponseTest {
@@ -32,7 +32,7 @@ class WorkflowExecutionResponseTest {
                 .workflowExecutions(workflowExecutions)
                 .build();
 
-        WorkflowExecutionResponse rounded = Jackson3TestUtil.roundTripAndSimilar(workflowExecutionResponse,
+        WorkflowExecutionResponse rounded = Jackson2TestUtil.roundTripAndSimilar(workflowExecutionResponse,
             """
                 {
                   "workflowExecutions" : [ {

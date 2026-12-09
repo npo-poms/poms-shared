@@ -53,9 +53,7 @@ class IdListTest {
     @Test
     void fromJson() throws IOException {
         IdList list = Jackson3Mapper.getInstance().mapper().readValue(new StringReader("""
-            ["a","b"]    <id>a</id>
-                <id>b</id>
-            </idList>"""), IdList.class);
+            ["a","b"]"""), IdList.class);
         assertThat(list).isEqualTo(Arrays.asList("a", "b"));
     }
 }
