@@ -1,0 +1,20 @@
+# Conventions
+
+- Add a Javadoc `@since <version>` tag to every new public class or new public method, naming the
+  version it will first ship in (the current `<version>` in the root `pom.xml`, with `-SNAPSHOT`
+  dropped).
+
+## Tests
+
+- Some developers set `skipTests=true` (or similar) in their own `~/.m2/settings.xml`, which
+  silently skips tests for every Maven build on their machine, not just this repo's. Passing
+  `-DskipTests=true` yourself is fine when you only need to check that something compiles, but
+  whenever you actually want tests to run, pass `-DskipTests=false -Dmaven.test.skip=false`
+  explicitly, to override any such personal default — otherwise they silently don't run at all,
+  and you'll wrongly read that as a pass.
+- Use AssertJ (`assertThat(...).isEqualTo(...)`)
+- Test classes and their methods (including `@Test`, `@BeforeEach`, etc.) are package-scoped, not
+  `public`, unless something outside the package needs them (e.g. an abstract base class extended
+  from another package).
+- Don't prefix test method names with the euphemistic `test`; name the method after the behaviour
+  it checks (`fetchAclFromCacheUsingViz`, not `testFetchAclFromCacheUsingViz`).
