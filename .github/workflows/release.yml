@@ -26,7 +26,7 @@ jobs:
       # Without it, poms-parent's default distributionManagement is used: https://maven.pkg.github.com/npo-poms/poms-parent
       # (all poms-shared packages are linked to npo-poms/poms-parent; publishing them under another repository fails with 422)
       PROFILES: ${{ inputs.publishTo == 'github' && 'deploy' || 'deploy,central' }}
-    if: startsWith(github.ref, 'refs/heads/REL-')
+    if: startsWith(github.ref, 'refs/heads/REL-') || github.ref == 'refs/heads/main'
     steps:
       - name: echo
         run: echo "${{ github.ref }} -> $PUBLISH_TO ($PROFILES)"
@@ -48,7 +48,20 @@ jobs:
         run: |
           git config --global user.name 'github actions'
           git config --global user.email 'github@mmprogrami.nl'
-          mvn -U --batch-mode  -Darguments=-DskipTests  -DpushChanges=false release:prepare
+          if [ "$GITHUB_REF_NAME" = main ]; then
+            # main has 'CI friendly' versions (revision 9.0 -> 9.0-SNAPSHOT): release 9.0.0 (or 9.0.1 for revision 9.0.1), next revision 9.0.1 (9.0.2)
+            REVISION=`mvn -B help:evaluate -Dexpression=revision -q -DforceStdout`
+            IFS=. read -r MAJOR MINOR PATCH <<< "$REVISION"
+            RELEASE_VERSION=$MAJOR.$MINOR.${PATCH:-0}
+            NEXT_REVISION=$MAJOR.$MINOR.$(( ${PATCH:-0} + 1 ))
+            mvn -U --batch-mode -Darguments=-DskipTests -DpushChanges=false -DreleaseVersion=$RELEASE_VERSION -DdevelopmentVersion=$NEXT_REVISION-SNAPSHOT release:prepare
+            # release:prepare replaced ${revision}${changelist} by literal versions; restore that on main, with the next revision
+            git checkout HEAD~2 -- `git diff --name-only HEAD~2 HEAD`
+            mvn -B versions:set-property -Dproperty=revision -DnewVersion=$NEXT_REVISION -DgenerateBackupPoms=false
+            git commit -a --amend -m "Updated revision to ${NEXT_REVISION} for next development iteration"
+          else
+            mvn -U --batch-mode  -Darguments=-DskipTests  -DpushChanges=false release:prepare
+          fi
           git push --atomic -v --follow-tags
           mvn -P${PROFILES} --batch-mode -Darguments=-DskipTests release:perform
         env:

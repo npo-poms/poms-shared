@@ -19,11 +19,12 @@ jobs:
         run: |
           git config --global user.name 'github actions'
           git config --global user.email 'github@mmprogrami.nl'
-          VERSION=`mvn -B help:evaluate -Dexpression=project.version -q -DforceStdout`
-          RELEASE_VERSION=`echo $VERSION | sed -r 's/-SNAPSHOT/.0-SNAPSHOT/'`
           REVISION=`mvn -B help:evaluate -Dexpression=revision -q -DforceStdout`
-          DEVELOPMENT_REVISION=`echo $REVISION | gawk 'match($1, /([0-9]+)\.([0-9]+)/, a) {print a[1]"."(a[2]+1)}'`
-          BRANCH=REL-$VERSION
+          # revision may be 9.0, or e.g. 9.0.1 if 9.0.0 was released from main
+          IFS=. read -r MAJOR MINOR PATCH <<< "$REVISION"
+          RELEASE_VERSION=$MAJOR.$MINOR.${PATCH:-0}-SNAPSHOT
+          DEVELOPMENT_REVISION=$MAJOR.$(( MINOR + 1 ))
+          BRANCH=REL-$MAJOR.$MINOR-SNAPSHOT
           git checkout -b  $BRANCH
           mvn -DnewVersion=$RELEASE_VERSION versions:set
           git commit -am "Updated version to ${RELEASE_VERSION} for release branch"
