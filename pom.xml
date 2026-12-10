@@ -13,14 +13,14 @@
     for poms-shared project, we arranged dynamic versioning
      a pull request will be published with the associated branch name in the artifact version (see .github/workflows/pull-request.yml)
   -->
-  <version>9.0.0</version>
+  <version>${revision}${changelist}</version>
   <artifactId>poms-shared-parent</artifactId>
   <packaging>pom</packaging>
 
   <description>Domain classes and utilities for NPO POMS projects.</description>
 
   <properties>
-    <revision>9.0</revision>
+    <revision>9.0.1</revision>
     <changelist>-SNAPSHOT</changelist>
     <poms.shared.version>${project.version}</poms.shared.version>
   </properties>
@@ -29,7 +29,7 @@
      <url>https://github.com/npo-poms/poms-shared.git</url>
      <connection>scm:git:${project.scm.url}</connection>
      <developerConnection>scm:git:${project.scm.url}</developerConnection>
-     <tag>REL-9.0.0</tag>
+     <tag>HEAD</tag>
   </scm>
 
   <modules>
