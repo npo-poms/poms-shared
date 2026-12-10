@@ -17,6 +17,8 @@ import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.hibernate.annotations.Cascade;
 import org.hibernate.annotations.CascadeType;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -66,7 +68,6 @@ public abstract class AbstractScheduleEvent implements Child<MediaObject> {
 
     @Setter
     @Column(nullable = false)
-    @Temporal(TemporalType.DATE)
     @NotNull
     protected LocalDate guideDay;
 
@@ -89,11 +90,11 @@ public abstract class AbstractScheduleEvent implements Child<MediaObject> {
 
     @Setter
     @Column(name = "start_offset")
-    @Temporal(TemporalType.TIME)
+    @JdbcTypeCode(SqlTypes.TIME)
     protected Date offset;
 
     @Setter
-    @Temporal(TemporalType.TIME)
+    @JdbcTypeCode(SqlTypes.TIME)
     protected Date duration;
 
     @Setter
@@ -173,7 +174,6 @@ public abstract class AbstractScheduleEvent implements Child<MediaObject> {
     }
 
     @XmlJavaTypeAdapter(DateToDuration.class)
-    @Temporal(TemporalType.TIME)
     @XmlElement
     @JsonSerialize(using = XMLDurationToJsonTimestamp.Serializer.class)
     @JsonInclude(JsonInclude.Include.NON_NULL)

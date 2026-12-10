@@ -13,8 +13,6 @@ import java.time.Instant;
 import java.util.*;
 
 import jakarta.activation.DataHandler;
-import jakarta.persistence.Temporal;
-import jakarta.persistence.TemporalType;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
@@ -163,7 +161,6 @@ public class ImageUpdate implements MutableEmbargo<ImageUpdate>, MutableMetadata
     @Setter
     private String date;
 
-    @Temporal(TemporalType.TIME)
     @XmlJavaTypeAdapter(DurationXmlAdapter.class)
     @XmlElement
     @JsonSerialize(using = XMLDurationToJsonTimestamp.Serializer.class)
