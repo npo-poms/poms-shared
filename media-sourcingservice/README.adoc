@@ -105,11 +105,16 @@ Waiting 59sTraceback (most recent call last):
 http.client.RemoteDisconnected: Remote end closed connection without response
 ----
 
-In front of the service are an AWS load balancer, the OpenShift router (haproxy), nginx and the (PHP) application. Most likely the AWS load balancer closes the connection: a hop that closes without any response works at TCP level (nginx or haproxy would have answered with a 502 or 504), and 60 seconds is the default idle timeout of an AWS Classic Load Balancer. That timeout only counts time in which no data goes either way, so the long upload itself is no problem, only the wait for the response afterwards. This is not confirmed from the inside yet.
+Where the 60 seconds come from is not known yet. In front of the application are the OpenShift router (haproxy) and nginx, and possibly a load balancer before the router (the service's IPs only show that it runs in AWS). The connection was closed without any response, while nginx would have answered a timeout of its own (`proxy_read_timeout`/`fastcgi_read_timeout`, default 60s) with a 504. The candidates are:
+
+* haproxy's client-side timeout (`timeout client`). The raised route timeout (`haproxy.router.openshift.io/timeout`) only sets the server-side timeout. The client-side one is set for the whole router, in the `IngressController` (`spec.tuningOptions.clientTimeout`, default 30s). When it expires, haproxy most likely closes the connection without a response.
+* A load balancer before the router, if there is one, with an idle timeout of 60 seconds (the default of e.g. an AWS Classic Load Balancer). Such a timeout only counts time in which no data goes either way, so the long upload itself is no problem, only the wait for the response afterwards.
+
+The router's access log line for the request settles it: termination flags `cD` mean the client-side timeout expired, `sH` or `sD` that the backend timed out or closed. No log line at all means the connection was dropped before the router.
 
 It can't be fixed on the client side. Possible fixes on the side of the sourcing service:
 
-* Raise the idle timeout of the load balancer (on OpenShift in the `IngressController`, `spec.endpointPublishingStrategy.loadBalancer.providerParameters.aws.classicLoadBalancer.connectionIdleTimeout`), probably together with nginx's `fastcgi_read_timeout`/`proxy_read_timeout` (default 60s) and PHP's time limits. Any timeout must stay above the longest processing time.
+* Raise the timeout that turns out to be the cause (the router's `clientTimeout`, or the load balancer's idle timeout), probably together with nginx's `fastcgi_read_timeout`/`proxy_read_timeout` and PHP's time limits. Any timeout must stay above the longest processing time.
 * Better: let the upload call respond as soon as the file is received (e.g. `202 Accepted`) and process it afterwards, reporting the result via the status or callback mechanism. Then no request has to wait for the processing.
 
 === Version 1
