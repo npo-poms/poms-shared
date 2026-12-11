@@ -48,6 +48,8 @@ jobs:
         run: |
           sed -i.bak 's#<servers>#<servers><server><id>github-vpro</id><username>${env.GITHUB_ACTOR}</username><password>${env.GH_PACKAGES_TOKEN}</password></server>#' ~/.m2/settings.xml
       - uses: stCarolas/setup-maven@v5
+        # only needed for the central publishing plugin; for GitHub Packages the runner's own maven will do
+        if: inputs.publishTo != 'github'
         # https://github.com/mavenplugins/central-publishing-maven-plugin/issues/78
         with:
           maven-version: 3.9.16
