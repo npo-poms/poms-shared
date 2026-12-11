@@ -1,0 +1,6 @@
+# Only ask this repository for our own artifacts (resolver groupId filter, see .mvn/maven.config).
+# A line matches that groupId and everything below it; ! excludes.
+nl.vpro
+# published to maven central packages of vpro
+!nl.vpro.shared
+
