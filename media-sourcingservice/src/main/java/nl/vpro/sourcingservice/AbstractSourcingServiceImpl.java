@@ -200,6 +200,8 @@ public abstract class AbstractSourcingServiceImpl implements SourcingService {
         String callbackUrl = getCallbackUrl(mid);
         if (callbackUrl != null) {
             String authentication = configuration.callbackAuthentication();
+            // log before adding the authentication, which must not end up in logs (also not when it is a query parameter)
+            logger.info("Callback URL for {}: {}{}", mid, callbackUrl, authentication == null ? "" : " (with authentication)");
             if (authentication != null) {
                 if (configuration.useParameterAuthentication()) {
                     callbackUrl = URLUtils.addQueryParameter(callbackUrl, "authentication", authentication);
@@ -207,7 +209,6 @@ public abstract class AbstractSourcingServiceImpl implements SourcingService {
                     callbackUrl = URLUtils.addAuthentication(callbackUrl, authentication);
                 }
             }
-            logger.info("Callback URL for {}: {}", mid, URLUtils.hidePassword(callbackUrl));
             body.add("callback_url", callbackUrl);
         } else {
             logger.debug("No callback URL configured for {}", mid);
