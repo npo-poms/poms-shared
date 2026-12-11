@@ -41,6 +41,8 @@ jobs:
           server-password-env-var: MAVEN_PASSWORD
           gpg-private-key: ${{ secrets.GPG_SECRET_KEY }}
       - uses: stCarolas/setup-maven@v5
+        # only needed for the central publishing plugin; for GitHub Packages the runner's own maven will do
+        if: inputs.publishTo != 'github'
         # https://github.com/mavenplugins/central-publishing-maven-plugin/issues/78
         with:
           maven-version: 3.9.16
