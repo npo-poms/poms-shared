@@ -95,6 +95,23 @@ With json body `{"days_before_hard_delete": <n>}`.
 
 Uploading a large file (e.g. 2 GiB) gives `504 Gateway Time-out` ("The server didn't respond in time"), only _after_ the complete file was sent. This happens just the same from POMS and from `upload_mp4.py`, so it is on the side of the sourcing service (its gateway doesn't wait long enough for its backend). `upload_mp4.py` prints how long it waited for the response.
 
+After the haproxy timeout of the sourcing service (its OpenShift route) was raised, the 504 was gone, but the connection was then closed without any response, after about 60 seconds of waiting (Python: `RemoteDisconnected: Remote end closed connection without response`). For example, with a 3.7 GiB file:
+
+----
+Uploaded 3789.3/3789.3 MiB (100%, 339s, 11.2 MiB/s)
+Request sent in 339.5s, waiting for response
+Waiting 59sTraceback (most recent call last):
+...
+http.client.RemoteDisconnected: Remote end closed connection without response
+----
+
+In front of the service are an AWS load balancer, the OpenShift router (haproxy), nginx and the (PHP) application. Most likely the AWS load balancer closes the connection: a hop that closes without any response works at TCP level (nginx or haproxy would have answered with a 502 or 504), and 60 seconds is the default idle timeout of an AWS Classic Load Balancer. That timeout only counts time in which no data goes either way, so the long upload itself is no problem, only the wait for the response afterwards. This is not confirmed from the inside yet.
+
+It can't be fixed on the client side. Possible fixes on the side of the sourcing service:
+
+* Raise the idle timeout of the load balancer (on OpenShift in the `IngressController`, `spec.endpointPublishingStrategy.loadBalancer.providerParameters.aws.classicLoadBalancer.connectionIdleTimeout`), probably together with nginx's `fastcgi_read_timeout`/`proxy_read_timeout` (default 60s) and PHP's time limits. Any timeout must stay above the longest processing time.
+* Better: let the upload call respond as soon as the file is received (e.g. `202 Accepted`) and process it afterwards, reporting the result via the status or callback mechanism. Then no request has to wait for the processing.
+
 === Version 1
 
 The first version of the sourcing service used `/ingest` (registering a `callback_url`) and `/ingest/<mid>/multipart[-assetonly]`, which uploaded the file in 3 or more multipart posts (`upload_phase`). With `-assetonly` the only feedback to POMS was a call on `/exists`. That was replaced by the single upload call above in commit `2a49a8a2c` ('Testing sourcing service 2').
