@@ -106,8 +106,12 @@ public enum Channel implements Displayable, XmlValued {
         }
     },
 
+    /**
+     * Ended per 2026-01-01.
+     * @see <a href="https://rijksoverheid.nl/actueel/nieuws/2026/04/30/definitief-besluit-beeindiging-npo-campus-radio-en-npo-soul--jazz-npo-2-extra-bvn-en-bvn-online">Rijksoverheid, 2026-04-30</a>
+     */
     @XmlEnumValue("SENJ")
-    SENJ(AUDIO, Range.closed(Year.of(2014), Year.of(2026)), "https://www.nporadio2.nl/soulenjazz", false, true) { // voorheen radio 6?
+    SENJ(AUDIO, Range.closed(Year.of(2014), Year.of(2025)), "https://www.nporadio2.nl/soulenjazz", false, true) { // voorheen radio 6?
         @Override
         public String toString() {
             return "NPO Soul & Jazz";
@@ -142,8 +146,12 @@ public enum Channel implements Displayable, XmlValued {
         }
     },
 
+    /**
+     * Ended per 2026-01-01.
+     * @see <a href="https://rijksoverheid.nl/actueel/nieuws/2026/04/30/definitief-besluit-beeindiging-npo-campus-radio-en-npo-soul--jazz-npo-2-extra-bvn-en-bvn-online">Rijksoverheid, 2026-04-30</a>
+     */
     @XmlEnumValue("KXFM")
-    KXFM(AUDIO, Range.atLeast(Year.of(2005)), "https://www.npo3fm.nl/kx", false, true) {
+    KXFM(AUDIO, Range.closed(Year.of(2005), Year.of(2025)), "https://www.npo3fm.nl/kx", false, true) {
         @Override
         public String toString() {
             return "NPO Campus Radio";
@@ -467,8 +475,12 @@ public enum Channel implements Displayable, XmlValued {
         }
     },
 
+    /**
+     * Ends per 2026-12-31.
+     * @see <a href="https://rijksoverheid.nl/actueel/nieuws/2026/04/30/definitief-besluit-beeindiging-npo-campus-radio-en-npo-soul--jazz-npo-2-extra-bvn-en-bvn-online">Rijksoverheid, 2026-04-30</a>
+     */
     @XmlEnumValue("BVNT")
-    BVNT {
+    BVNT(null, Range.atMost(Year.of(2026)), null, false, null) {
         @Override
         public String toString() {
             return "BVN-TV";
@@ -941,8 +953,13 @@ public enum Channel implements Displayable, XmlValued {
         }
     },
 
+    /**
+     * Ended per 2021-12-15.
+     * @see <a href="https://www.telecompaper.com/news/npo-schrapt-npo-nieuws-en-npo-zappelin--1405624">Telecompaper, 2021-11-26</a>
+     * @see <a href="https://en.wikipedia.org/wiki/NPO_Nieuws">Wikipedia</a>
+     */
     @XmlEnumValue("NOSJ")
-    NOSJ {
+    NOSJ(null, Range.atMost(Year.of(2021)), null, false, null) {
         @Override
         public String toString() {
             return "NPO Nieuws";
@@ -954,8 +971,12 @@ public enum Channel implements Displayable, XmlValued {
         }
     },
 
+    /**
+     * Ends per 2026-12-31.
+     * @see <a href="https://rijksoverheid.nl/actueel/nieuws/2026/04/30/definitief-besluit-beeindiging-npo-campus-radio-en-npo-soul--jazz-npo-2-extra-bvn-en-bvn-online">Rijksoverheid, 2026-04-30</a>
+     */
     @XmlEnumValue("CULT")
-    CULT {
+    CULT(null, Range.atMost(Year.of(2026)), null, false, null) {
         @Override
         public String toString() {
             return "NPO 2 extra";
@@ -1002,8 +1023,12 @@ public enum Channel implements Displayable, XmlValued {
         }
     },
 
+    /**
+     * Ended per 2016-06-30.
+     * @see <a href="https://en.wikipedia.org/wiki/NPO_Doc">Wikipedia</a>
+     */
     @XmlEnumValue("HOLL")
-    HOLL {
+    HOLL(null, Range.atMost(Year.of(2016)), null, false, null) {
         @Override
         public String toString() {
             return "NPO Doc";
@@ -1071,8 +1096,13 @@ public enum Channel implements Displayable, XmlValued {
         }
     },
 
+    /**
+     * Ended per 2021-12-15.
+     * @see <a href="https://www.telecompaper.com/news/npo-schrapt-npo-nieuws-en-npo-zappelin--1405624">Telecompaper, 2021-11-26</a>
+     * @see <a href="https://en.wikipedia.org/wiki/NPO_Zappelin_Extra">Wikipedia</a>
+     */
     @XmlEnumValue("OPVO")
-    OPVO {
+    OPVO(null, Range.atMost(Year.of(2021)), null, false, null) {
         @Override
         public String toString() {
             return "NPO Zapp Xtra / NPO Zappelin Xtra";
@@ -1092,8 +1122,12 @@ public enum Channel implements Displayable, XmlValued {
         }
     },
 
+    /**
+     * Ended per 2016-07-01.
+     * @see <a href="https://en.wikipedia.org/wiki/NPO_Humor_TV">Wikipedia</a>
+     */
     @XmlEnumValue("HUMO")
-    HUMO {
+    HUMO(null, Range.atMost(Year.of(2016)), null, false, null) {
         @Override
         public String toString() {
             return "NPO Humor TV";
