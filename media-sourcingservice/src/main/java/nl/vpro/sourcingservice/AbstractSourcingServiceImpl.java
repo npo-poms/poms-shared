@@ -311,14 +311,13 @@ public abstract class AbstractSourcingServiceImpl implements SourcingService {
             }
 
             // Silly sourcing service gives HTML back on 404's, and on errors a debug page with everything about the request (including our
-            // credentials). Only a short, redacted summary goes to the upload logger (so to the GUI) and into the UploadResponse. The whole
-            // (redacted) text is logged once, only to the server log.
+            // credentials). Only a short, redacted summary goes to the upload logger (so to the GUI) and into the UploadResponse. The body
+            // itself is logged once, as it is, only to the server log (which is not accessible to users), as it may help to understand problems.
             final boolean html = isHtml(response);
-            final String bodyText = ResponseBodies.text(response.body(), html);
-            final String summary = ResponseBodies.summary(bodyText);
+            final String summary = ResponseBodies.summary(ResponseBodies.text(response.body(), html));
             final String httpBody = html ? "HTML:" + summary : summary;
-            if (!success && bodyText != null && !bodyText.isBlank()) {
-                log.warn("{} {} {}: {}", mid, response.uri(), response.statusCode(), ResponseBodies.redact(bodyText));
+            if (!success && response.body() != null && !response.body().isBlank()) {
+                log.warn("{} {} {}: {}", mid, response.uri(), response.statusCode(), response.body());
             }
 
             logger.log(success ? Level.INFO : Level.ERROR,
