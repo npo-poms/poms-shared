@@ -117,6 +117,19 @@ It can't be fixed on the client side. Possible fixes on the side of the sourcing
 * Raise the timeout that turns out to be the cause (the router's `clientTimeout`, or the load balancer's idle timeout), probably together with nginx's `fastcgi_read_timeout`/`proxy_read_timeout` and PHP's time limits. Any timeout must stay above the longest processing time.
 * Better: let the upload call respond as soon as the file is received (e.g. `202 Accepted`) and process it afterwards, reporting the result via the status or callback mechanism. Then no request has to wait for the processing.
 
+On 2026-12-18 the 60 seconds were gone: the same 3.7 GiB file was answered after 93.6 seconds of waiting, so a timeout on the side of the sourcing service must have been raised:
+
+----
+Uploaded 3789.3/3789.3 MiB (100%, 339s, 11.2 MiB/s)
+Request sent in 338.8s, waiting for response
+Response after waiting 93.6s (total 432.4s)
+200 OK {"response":"OK","status":"success"}
+----
+
+Which timeout was raised, and to what, is not known. The wait for the response probably grows with the size of the file, so a larger file may still run into it. The second fix above would remove the problem for good.
+
+The same day, large uploads (from POMS, and once this file from `upload_mp4.py`) also broke off _during_ sending: from `upload_mp4.py` with `BrokenPipeError` after 113s (1261 of 3789 MiB), from POMS most likely too, with `IOException: HTTP/1.1 header parser received no bytes`, and immediate retries with `ConnectException`. It was not a size limit (the request has a `Content-Length`, which would have been refused right away), and later attempts got further and succeeded. The cause is not known.
+
 === Version 1
 
 The first version of the sourcing service used `/ingest` (registering a `callback_url`) and `/ingest/<mid>/multipart[-assetonly]`, which uploaded the file in 3 or more multipart posts (`upload_phase`). With `-assetonly` the only feedback to POMS was a call on `/exists`. That was replaced by the single upload call above in commit `2a49a8a2c` ('Testing sourcing service 2').
