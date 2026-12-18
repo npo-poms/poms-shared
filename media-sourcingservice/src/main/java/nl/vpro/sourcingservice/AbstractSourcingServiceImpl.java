@@ -12,10 +12,16 @@ import java.net.URLEncoder;
 import java.net.http.*;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 import org.apache.logging.log4j.CloseableThreadContext;
@@ -68,6 +74,19 @@ public abstract class AbstractSourcingServiceImpl implements SourcingService {
         JSONREADER = MAPPER.readerFor(ObjectNode.class).with(StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION);
 
     }
+
+    /**
+     * How often to report that we are still waiting for the response of an upload, after the whole file was sent.
+     */
+    static final Duration WAITING_INTERVAL = Duration.ofSeconds(5);
+
+    /**
+     * Its own scheduler, so that its threads never have an upload phase ({@code UploadUtils}) set: in the GUI a message replaces the previous one of
+     * the same upload and phase, and like the progress messages (logged from threads of the http client), the waiting messages must have no phase.
+     */
+    private static final ScheduledExecutorService WAITING_SCHEDULER = Executors.newSingleThreadScheduledExecutor(
+        Thread.ofPlatform().name(AbstractSourcingServiceImpl.class.getSimpleName() + "-waiting").daemon(true).factory()
+    );
 
     private final HttpClient client = HttpClient
         .newBuilder()
@@ -159,6 +178,9 @@ public abstract class AbstractSourcingServiceImpl implements SourcingService {
         AtomicReference<FileSizeFormatter> formatter = new AtomicReference<>(FileSizeFormatter.DEFAULT.withPattern("#"));
         AtomicReference<String> prev = new AtomicReference<>("");
         final var mdc = ThreadContext.getImmutableContext();
+        final AtomicReference<Instant> sent = new AtomicReference<>();
+        final AtomicReference<ScheduledFuture<?>> waiting = new AtomicReference<>();
+        final AtomicBoolean done = new AtomicBoolean(false);
         body.addChannel(FILE, fileName,
             () -> WrappedReadableByteChannel
                 .builder()
@@ -180,11 +202,26 @@ public abstract class AbstractSourcingServiceImpl implements SourcingService {
                                         FileSizeFormatter.DEFAULT.format(fileSize),
                                         configuration.cleanBaseUrl()));
 
-                            if (l == fileSize) {
+                            if (l == fileSize && sent.compareAndSet(null, Instant.now())) {
                                 logger.info(
-                                    en("Ready. Waiting for for response")
-                                        .nl("Klaar. Wach op antwoord")
+                                    en("Ready. Waiting for response")
+                                        .nl("Klaar. Wacht op antwoord")
                                 );
+                                // Processing a large file may take minutes before the sourcing service responds, so show that we are still waiting
+                                waiting.set(WAITING_SCHEDULER.scheduleAtFixedRate(() -> {
+                                    try (var ignored2 = CloseableThreadContext.putAll(mdc)) {
+                                        logger.info(
+                                            en("Ready. Waiting for response (%s)")
+                                                .nl("Klaar. Wacht op antwoord (%s)")
+                                                .formatted(waited(sent.get()))
+                                                .get()
+                                        );
+                                    }
+                                }, WAITING_INTERVAL.toSeconds(), WAITING_INTERVAL.toSeconds(), TimeUnit.SECONDS));
+                                if (done.get()) {
+                                    // the request completed already, while this was being scheduled
+                                    waiting.get().cancel(false);
+                                }
                             }
                         }
                     }
@@ -221,7 +258,26 @@ public abstract class AbstractSourcingServiceImpl implements SourcingService {
         logger.info(en("Posting {} for {} to {}")
             .nl("Posting {} voor {} naar {}").slf4jArgs(fileName, mid, post.uri()));
 
-        final CompletableFuture<HttpResponse<String>> asyncSend = client.sendAsync(post, HttpResponse.BodyHandlers.ofString());
+        final CompletableFuture<HttpResponse<String>> asyncSend = client.sendAsync(post, HttpResponse.BodyHandlers.ofString())
+            .whenComplete((response, throwable) -> {
+                done.set(true);
+                final ScheduledFuture<?> w = waiting.get();
+                if (w != null) {
+                    w.cancel(false);
+                }
+                if (sent.get() != null) {
+                    try (var ignored = CloseableThreadContext.putAll(mdc)) {
+                        logger.info(
+                            (response == null ?
+                                en("No response after waiting %s")
+                                    .nl("Geen antwoord na %s wachten") :
+                                en("Response after waiting %s")
+                                    .nl("Antwoord na %s wachten")
+                            ).formatted(waited(sent.get())).get()
+                        );
+                    }
+                }
+            });
 
 
         return asyncSend.thenApply((response) -> {
@@ -522,4 +578,8 @@ public abstract class AbstractSourcingServiceImpl implements SourcingService {
 
 
 
+
+    static String waited(Instant since) {
+        return Duration.between(since, Instant.now()).toSeconds() + "s";
+    }
 }
