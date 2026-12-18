@@ -30,8 +30,6 @@ import org.apache.tika.mime.*;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.meeuw.math.windowed.WindowedRateLimiter;
 import org.meeuw.time.TimeUtils;
-import org.jsoup.Jsoup;
-import org.jsoup.safety.Safelist;
 import org.springframework.jmx.export.annotation.ManagedAttribute;
 
 import tools.jackson.core.StreamReadFeature;
@@ -297,11 +295,11 @@ public abstract class AbstractSourcingServiceImpl implements SourcingService {
             String responseBody;
             try {
                 final JsonNode bodyNode = JSONREADER.readTree(response.body());
-                logger.info("{} {}", mid, bodyNode);
+                logger.info("{} {}", mid, ResponseBodies.redact(bodyNode.toString()));
                 status = Optional.ofNullable(bodyNode.get("status")).map(JsonNode::stringValue).orElse("<no status>");
                 responseBody = Optional.ofNullable(bodyNode.get("response")).map(JsonNode::stringValue).orElse("<no response>");
                 if (!success) {
-                    throw new SourcingServiceException(response.statusCode(), bodyNode);
+                    throw new SourcingServiceException(response.statusCode(), ResponseBodies.redact(bodyNode.toString()));
                 }
             } catch (SourcingServiceException sse) {
                 throw sse;
@@ -313,12 +311,15 @@ public abstract class AbstractSourcingServiceImpl implements SourcingService {
                 responseBody = null;
             }
 
-            final String httpBody;
-            if (response.headers().firstValue("content-type").orElse("text/plain").startsWith("text/html")) {
-                // Silly sourcing service gives HTML back on 404's. This is unpresentable.
-                httpBody = "HTML:" + Jsoup.clean(response.body(), Safelist.none());
-            } else {
-                httpBody = response.body();
+            // Silly sourcing service gives HTML back on 404's, and on errors a debug page with everything about the request (including our
+            // credentials). Only a short, redacted summary goes to the upload logger (so to the GUI) and into the UploadResponse. The whole
+            // (redacted) text is logged once, only to the server log.
+            final boolean html = isHtml(response);
+            final String bodyText = ResponseBodies.text(response.body(), html);
+            final String summary = ResponseBodies.summary(bodyText);
+            final String httpBody = html ? "HTML:" + summary : summary;
+            if (!success && bodyText != null && !bodyText.isBlank()) {
+                log.warn("{} {} {}: {}", mid, response.uri(), response.statusCode(), ResponseBodies.redact(bodyText));
             }
 
             logger.log(success ? Level.INFO : Level.ERROR,
@@ -361,7 +362,7 @@ public abstract class AbstractSourcingServiceImpl implements SourcingService {
             return Optional.empty();
         }
         if (statusResponse.statusCode() > 299) {
-            throw new IllegalArgumentException(statusRequest + ":" + statusResponse.statusCode() + ":" +  statusResponse.body());
+            throw new IllegalArgumentException(statusRequest + ":" + statusResponse.statusCode() + ":" + summary(statusResponse));
         }
 
         return Optional.of(V2READER.forType(StatusResponse.class).readValue(statusResponse.body()));
@@ -376,12 +377,12 @@ public abstract class AbstractSourcingServiceImpl implements SourcingService {
             return new DeleteResponse("not found", "Already deleted?");
         }
         if (statusResponse.statusCode() > 299) {
-            throw new IllegalArgumentException(statusRequest + ":" + statusResponse.statusCode() + ":" +  statusResponse.body());
+            throw new IllegalArgumentException(statusRequest + ":" + statusResponse.statusCode() + ":" + summary(statusResponse));
         }
         try {
             return JSONREADER.forType(DeleteResponse.class).readValue(statusResponse.body());
         } catch (Exception e) {
-            throw new SourcingServiceException(statusResponse.statusCode(), "Could not parse body of delete request " + statusResponse.body());
+            throw new SourcingServiceException(statusResponse.statusCode(), "Could not parse body of delete request " + summary(statusResponse));
         }
     }
 
@@ -582,5 +583,16 @@ public abstract class AbstractSourcingServiceImpl implements SourcingService {
 
     static String waited(Instant since) {
         return Duration.between(since, Instant.now()).toSeconds() + "s";
+    }
+
+    static boolean isHtml(HttpResponse<?> response) {
+        return response.headers().firstValue("content-type").orElse("text/plain").startsWith("text/html");
+    }
+
+    /**
+     * A short, redacted version of the body of a response, for in messages of exceptions (see {@link ResponseBodies#summary(String)}).
+     */
+    static String summary(HttpResponse<String> response) {
+        return ResponseBodies.summary(ResponseBodies.text(response.body(), isHtml(response)));
     }
 }

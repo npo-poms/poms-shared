@@ -122,6 +122,27 @@ final class AudioSourcingServiceImplTest {
     }
 
     @Test
+    void uploadDebugPageErrorResponse() throws Exception {
+        stubFor(post(UrlPattern.ANY).willReturn(aResponse()
+            .withStatus(500)
+            .withHeader("Content-Type", "text/html; charset=UTF-8")
+            .withBody(ResponseBodiesTest.debugPage())));
+        final StringBuilder messages = new StringBuilder();
+        final SimpleLogger logger = StringBuilderSimpleLogger.builder().stringBuilder(messages).build();
+
+        final UploadResponse response = impl.upload(logger, "mid", 6, "audio/mpeg", new ByteArrayInputStream("foobar".getBytes()), null, null).get();
+
+        assertThat(response.getStatusCode()).isEqualTo(500);
+        assertThat(response.getResponse())
+            .startsWith("HTML:Sourcing Service Acc Internal Server Error")
+            .doesNotContain("Bearer", "FAKE", "select", "callback_url");
+        // what goes to the GUI: only the summary, once
+        assertThat(messages.toString())
+            .doesNotContain("Bearer", "FAKE", "select", "callback_url", "Exception trace");
+        assertThat(messages.toString().split("cURL error 28", -1)).hasSize(2);
+    }
+
+    @Test
     void uploadMalformedHtmlErrorResponse() throws ExecutionException, InterruptedException {
         stubFor(post(UrlPattern.ANY).willReturn(aResponse()
             .withStatus(500)
