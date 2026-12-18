@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html><head><title>Sourcing Service Acc Internal Server Error</title></head>
+<body>
+<h1>Sourcing Service Acc</h1><h2>Internal Server Error</h2>
+<div>Illuminate\Http\Client\ConnectionException</div>
+<div>cURL error 28: Operation timed out after 30001 milliseconds with 0 bytes received for https://api-acc.example.org/media/media/WO_TEST_1</div>
+<h3>Exception trace</h3>
+<pre>Illuminate\Http\Client\PendingRequest-&gt;marshalConnectionException() vendor/laravel/framework/src/Illuminate/Http/Client/PendingRequest.php:1810</pre>
+<h3>Queries</h3>
+<pre>select * from `personal_access_tokens` where `token` = 'a5062e28477622179ea360c11df1c8427b9b48798193e3e9ddc6392ce3ca5abc' limit 1</pre>
+<h3>Headers</h3>
+<pre>authorization Bearer FAKEtoken123FAKEtoken456
+user-agent Java-http-client/25</pre>
+<h3>Body</h3>
+<pre>{ "profile": "landscape", "callback_url": "https://proxy.example.org/rs/sourcingservice/WO_TEST_1?avType=VIDEO&amp;authentication=sourcingservice%3AFAKEsecret" }</pre>
+</body></html>
