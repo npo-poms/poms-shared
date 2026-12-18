@@ -22,6 +22,7 @@ import nl.vpro.domain.media.update.UploadResponse;
 import nl.vpro.logging.log4j2.CaptureStringFromLogger;
 import nl.vpro.logging.simple.Log4j2SimpleLogger;
 import nl.vpro.logging.simple.SimpleLogger;
+import nl.vpro.logging.simple.StringBuilderSimpleLogger;
 import nl.vpro.util.FileCachingInputStream;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.*;
@@ -97,6 +98,27 @@ final class AudioSourcingServiceImplTest {
         );
         log.info(serveEvent.toString());
         assertThat(meterRegistry.get("sourcing.audio.upload").tag("status", "200").counter().count()).isEqualTo(1);
+    }
+
+    @Test
+    void reportsWaitingForSlowResponse() throws InterruptedException, ExecutionException {
+        stubFor(post(UrlPattern.ANY).willReturn(ok().withFixedDelay(6_000)));
+        final byte[] bytes = "foobar".getBytes();
+        final StringBuilder messages = new StringBuilder();
+        final SimpleLogger logger = StringBuilderSimpleLogger.builder().stringBuilder(messages).build().chain(Log4j2SimpleLogger.simple(log));
+
+        final UploadResponse upload = impl.upload(logger, "mid",
+            bytes.length,
+            "audio/mpeg",
+            new ByteArrayInputStream(bytes),
+            null,
+            null
+        ).get();
+
+        assertThat(upload.getStatusCode()).isEqualTo(200);
+        assertThat(messages.toString())
+            .containsPattern("(Waiting for response|Wacht op antwoord) \\(5s\\)")
+            .containsPattern("(Response after waiting|Antwoord na) 6s");
     }
 
     @Test
