@@ -12,6 +12,8 @@ import java.util.concurrent.ExecutionException;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import com.github.tomakehurst.wiremock.junit5.WireMockRuntimeInfo;
 import com.github.tomakehurst.wiremock.junit5.WireMockTest;
@@ -19,10 +21,12 @@ import com.github.tomakehurst.wiremock.matching.UrlPattern;
 import com.github.tomakehurst.wiremock.stubbing.ServeEvent;
 
 import nl.vpro.domain.media.update.UploadResponse;
+import nl.vpro.logging.log4j2.CaptureListFromLogger;
 import nl.vpro.logging.log4j2.CaptureStringFromLogger;
 import nl.vpro.logging.simple.Log4j2SimpleLogger;
 import nl.vpro.logging.simple.SimpleLogger;
 import nl.vpro.logging.simple.StringBuilderSimpleLogger;
+import nl.vpro.test.jupiter.LoggingAssert;
 import nl.vpro.util.FileCachingInputStream;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.*;
@@ -140,6 +144,28 @@ final class AudioSourcingServiceImplTest {
         assertThat(messages.toString())
             .doesNotContain("Bearer", "FAKE", "select", "callback_url", "Exception trace");
         assertThat(messages.toString().split("cURL error 28", -1)).hasSize(2);
+    }
+
+    /**
+     * The page of an error is logged to the server log, but a 404 is clear enough without it.
+     */
+    @ParameterizedTest
+    @CsvSource({"404, false", "500, true"})
+    @LoggingAssert(warnings = LoggingAssert.ANY, errors = LoggingAssert.ANY, currentThreadOnly = false) // the response is handled in a thread of the http client
+    void uploadErrorPageInServerLog(int status, boolean pageLogged, CaptureListFromLogger serverLog) throws ExecutionException, InterruptedException {
+        stubFor(post(UrlPattern.ANY).willReturn(aResponse()
+            .withStatus(status)
+            .withHeader("Content-Type", "text/html; charset=UTF-8")
+            .withBody("<!DOCTYPE html><html><head><style>body{margin:0}</style></head><body><h1>Oops</h1></body></html>")));
+        final StringBuilder messages = new StringBuilder();
+
+        final UploadResponse response = impl.upload(StringBuilderSimpleLogger.builder().stringBuilder(messages).build(),
+            "mid", 6, "audio/mpeg", new ByteArrayInputStream("foobar".getBytes()), null, null).get();
+
+        assertThat(response.getStatusCode()).isEqualTo(status);
+        assertThat(serverLog.getEvents().stream().anyMatch(e -> e.getMessage().getFormattedMessage().contains("<style>"))).isEqualTo(pageLogged);
+        // the summary is always logged
+        assertThat(messages.toString()).contains("(" + status + ")").contains("Oops").doesNotContain("<style>");
     }
 
     @Test
